@@ -115,6 +115,7 @@ section.cat{padding-top:44px}
 .banner .pic.contain{object-fit:contain;object-position:right center;padding:10px 6px;filter:drop-shadow(0 12px 16px rgba(0,0,0,.6))}
 .banner .pic.flip{transform:scaleX(-1);-webkit-mask-image:linear-gradient(to right,#000 45%,transparent 100%);mask-image:linear-gradient(to right,#000 45%,transparent 100%)}
 .banner .emo{position:absolute;right:9%;top:50%;transform:translateY(-50%) rotate(8deg);font-size:116px;line-height:1;z-index:0;filter:drop-shadow(0 10px 24px rgba(255,106,0,.35))}
+.duv{position:relative;z-index:2;display:inline-block;margin-top:14px;font-size:13px;color:var(--gold);text-decoration:none;border-bottom:1px dotted rgba(255,210,122,.5);padding-bottom:2px}
 .upsell{margin-top:16px}
 .ups{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
 .ups::-webkit-scrollbar{display:none}
@@ -251,6 +252,7 @@ main,.nav,.ticker{position:relative;z-index:1}
   <p>Pedido enviado direto para o nosso WhatsApp 🔥</p>
   <div class="hours" id="hoursList"></div>
   <p class="addr" style="position:relative;z-index:2">📍 Rua Aparecida Leopoldina Faustino, 23 · CEP 13051-259 · Campinas, SP</p>
+  <a class="duv" href="https://wa.me/5519989369750?text=Ol%C3%A1%21%20Tenho%20uma%20d%C3%BAvida%20sobre%20o%20card%C3%A1pio." target="_blank" rel="noopener">💬 Dúvidas? Fale com a gente no WhatsApp</a>
   <div class="social" id="socialFoot" style="margin-top:18px"></div>
 </footer>
 
@@ -305,11 +307,12 @@ const CAT_IMG = {
   burger:{src:"img/burger.webp",contain:true},
   trad:  {src:"img/dogtrad.webp"},
   esp:   {src:"img/espdog.webp", contain:true},
+  beb:   {src:"img/beb-banner.svg", contain:true},
   pren:  {src:"img/prensado.webp",contain:true},
   tband: {src:"img/bandeja.webp", contain:true},
   eband: {src:"img/bandeja-esp.webp", contain:true},
 };
-const ITEM_IMG = {};
+const ITEM_IMG = {beb0:"img/beb-cola.svg", beb1:"img/beb-zero.svg", beb2:"img/beb-guarana.svg"};
 
 /* ================================ DADOS ================================ */
 const ADICIONAIS = [
@@ -511,7 +514,15 @@ function sendWA(){
   m+=`*Pagamento:* ${info.pag}`;
   if(info.pag==="Dinheiro"&&info.troco) m+=` — troco para R$ ${String(info.troco).replace(/^\s*R\$\s*/i,"").trim()}`;
   if(info.obs&&info.obs.trim()) m+=`\n*Obs.:* ${info.obs.trim()}`;
-  window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(m)}`,"_blank");
+  const wa=`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(m)}`;
+  const w=window.open(wa,"_blank");
+  if(w===null)location.href=wa;            // pop-up bloqueado (comum no celular): abre na mesma aba
+  showSent(wa);
+}
+function showSent(wa){
+  $("#cartBody").innerHTML=`<div class="empty"><b>💬</b><strong style="color:#fff;font-size:18px">Quase lá!</strong><br>Abrimos o WhatsApp com o seu pedido pronto.<br><span style="color:var(--gold)">É só tocar em <b style="display:inline;font-size:inherit">Enviar</b> lá.</span><br><span style="font-size:12.5px">Seu pedido só chega pra gente depois que você enviar a mensagem.</span></div>`;
+  $("#cartFoot").innerHTML=`<a class="btn wa" href="${esc(wa)}" target="_blank" rel="noopener" style="text-decoration:none"><span>Abrir o WhatsApp de novo</span></a>
+    <button class="btn" style="margin-top:10px;background:var(--panel2);box-shadow:none;color:#fff;border:1px solid var(--line)" onclick="cart=[];save();updateBar();closeCart()"><span>Já enviei, fazer novo pedido</span></button>`;
 }
 
 const reduce=false; /* fogo e faíscas são a identidade da marca: ficam animados mesmo com "reduzir animações" ligado no sistema */
