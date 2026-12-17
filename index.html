@@ -299,7 +299,7 @@ main,.nav,.ticker{position:relative;z-index:1}
 @keyframes natalShine{from{background-position:120% 0}to{background-position:-30% 0}}
 #natalGo{animation:natalGlow 2.2s ease-in-out infinite}
 @keyframes natalGlow{0%,100%{box-shadow:0 8px 22px rgba(255,106,0,.35)}50%{box-shadow:0 8px 34px rgba(255,159,10,.75)}}
-.ticker span.nt{color:#fff;text-shadow:0 0 14px rgba(255,90,70,.75)}
+.ticker span.nt{color:#fff;font-size:15px;text-shadow:0 0 14px rgba(255,90,70,.8)}
 </style>
 </head>
 <body>
@@ -963,14 +963,15 @@ function natalTickerItens(){
   const ds=natalDatas(),gr=natalGrupos();if(!ds.length)return[];
   const lista=ds.length>1?ds.slice(0,-1).map(diaTxt).join(", ")+" e "+diaTxt(ds[ds.length-1]):diaTxt(ds[0]);
   const hor=gr.length===1?gr[0].t.replace(/^das/,"Das"):gr.map(g=>g.txt+": "+g.t).join(" · ");
-  return["🎄 Horário especial de Natal e Ano Novo",`Vamos abrir ${ds.length>1?"nos feriados do":"no feriado do"} ${lista}`,hor]}
+  return["🎄 Horário especial de Natal e Ano Novo 🎅",`❄️ Vamos abrir ${ds.length>1?"nos feriados do":"no feriado do"} ${lista} ❄️`,`🎅 ${hor} 🎄`]}
 function tickerBuild(){
   const nat=natalTickerItens(),key=nat.join("|");if(key===tickNat)return;tickNat=key;
   const base=["Hambúrguer artesanal","Hot dog tradicional","Dog prensado","Hot dog especial","Pedido direto no WhatsApp","Fazemos entrega"];
-  const it=nat.map(t=>`<span class="nt">${t}</span>`).concat(base.map(t=>`<span>${t}</span>`));
+  /* com o horário especial valendo, o letreiro mostra SÓ o aviso de Natal (repetido para preencher a largura) */
+  const it=nat.length?[...nat,...nat].map(t=>`<span class="nt">${t}</span>`):base.map(t=>`<span>${t}</span>`);
   const box=document.querySelector(".ticker>div");if(!box)return;
   box.innerHTML=it.join("")+it.join("");
-  const chars=nat.concat(base).join("").length;box.style.animationDuration=Math.round(28*chars/130)+"s";
+  const chars=(nat.length?[...nat,...nat]:base).join("").length;box.style.animationDuration=Math.round(28*chars/130)+"s";
 }
 /* ---- som do pop-up de Natal: guizos + "ho, ho, ho", gerado no navegador (sem arquivo de áudio) ---- */
 function natalSomTocar(ctx){
