@@ -266,12 +266,6 @@ main,.nav,.ticker{position:relative;z-index:1}
 }
 
 /* ===== horário especial de Natal ===== */
-.natal-chip{margin-top:10px;display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,210,122,.4);background:linear-gradient(180deg,rgba(168,15,9,.55),rgba(90,8,5,.55));color:#fff;font:600 12.5px var(--head);letter-spacing:.03em;cursor:pointer}
-.natal-chip[hidden]{display:none}
-.natal-chip b{color:var(--gold)}
-.esp-note{margin-top:16px;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,210,122,.35);background:linear-gradient(180deg,rgba(168,15,9,.35),rgba(60,6,4,.35));font-family:var(--head);font-size:13.5px;line-height:1.5;color:#f5f2ee}
-.esp-note>span{display:block;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:11.5px;color:var(--gold);margin-bottom:6px}
-.esp-note b{color:#fff}
 .natal-ov{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.78);backdrop-filter:blur(5px)}
 .natal-ov.open{display:flex;animation:natalIn .35s ease-out both}
 .natal-lock{overflow:hidden}
@@ -305,8 +299,6 @@ main,.nav,.ticker{position:relative;z-index:1}
 @keyframes natalShine{from{background-position:120% 0}to{background-position:-30% 0}}
 #natalGo{animation:natalGlow 2.2s ease-in-out infinite}
 @keyframes natalGlow{0%,100%{box-shadow:0 8px 22px rgba(255,106,0,.35)}50%{box-shadow:0 8px 34px rgba(255,159,10,.75)}}
-.natal-chip{animation:chipGlow 2.8s ease-in-out infinite}
-@keyframes chipGlow{0%,100%{box-shadow:0 0 0 0 rgba(229,35,27,0)}50%{box-shadow:0 0 16px 2px rgba(229,35,27,.55)}}
 .ticker span.nt{color:#fff;text-shadow:0 0 14px rgba(255,90,70,.75)}
 </style>
 </head>
@@ -957,7 +949,6 @@ function natalGrupos(){const E=CONFIG.horarioEspecial||{},g={};natalDatas().forE
 function natalUI(){
   tickerBuild();
 }
-function natalNote(){const gr=natalGrupos();return gr.length?`<div class="esp-note"><span>🎄 Horário especial de Natal e Ano Novo</span>${gr.map(g=>`<div><b>${g.txt}</b>, ${g.t}</div>`).join("")}</div>`:""}
 function natalFx(){
   const sn=$("#natalSnow"),lg=$("#natalLights");
   if(lg&&!lg.children.length)lg.innerHTML="<i></i>".repeat(9);
@@ -1000,7 +991,7 @@ function refreshStatus(){
   for(let i=0;i<7;i++){const d=order[i],pv=order[(i+6)%7];if(key(d)!==key(pv)){order=order.slice(i).concat(order.slice(0,i));break}}
   const groups=[];order.forEach(d=>{const g=groups[groups.length-1];if(g&&key(g[0])===key(d))g.push(d);else groups.push([d])});
   groups.sort((a,b)=>(key(b[0])?1:0)-(key(a[0])?1:0));
-  hl.innerHTML="<h4>Horário</h4>"+groups.map(g=>{const t=key(g[0]);return `<div class="r${t?"":" closed"}"><b>${list(g)}</b><i></i><span>${t||"Fechado"}</span></div>`}).join("")+natalNote();natalUI();
+  hl.innerHTML="<h4>Horário</h4>"+groups.map(g=>{const t=key(g[0]);return `<div class="r${t?"":" closed"}"><b>${list(g)}</b><i></i><span>${t||"Fechado"}</span></div>`}).join("");natalUI();
   if($("#ovCart").classList.contains("open"))renderCart();
 }
 setInterval(refreshStatus,60000);
