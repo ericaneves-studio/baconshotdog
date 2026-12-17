@@ -210,6 +210,11 @@ textarea{resize:none;min-height:70px}
 .line .ex{font-size:12.5px;color:#bbb;margin-top:4px;line-height:1.5}
 .line .ctl{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
 .line .rm{font-size:12.5px;color:#ff6b61;text-decoration:underline}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}
+.addrline{margin:-4px 0 12px;font-size:13px;color:#d6d0c8}
+.fnote.ok{background:rgba(46,230,107,.09);border-color:rgba(46,230,107,.4);color:#c6f5d5}
+.fnote.ok b{color:#5df08f}
+.fnote.wait{opacity:.85}
 .fnote{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;padding:12px 14px;border-radius:12px;background:rgba(255,199,44,.08);border:1px solid rgba(255,199,44,.35);color:#f3e4b5;font-size:12.5px;line-height:1.5}
 .fnote b{color:#FFC72C}
 .tl{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--muted);margin:4px 0}
@@ -326,7 +331,10 @@ main,.nav,.ticker{position:relative;z-index:1}
    funciona (ex.: ["18:00","01:00"]). Deixe horario: null para esconder tudo isso.
    Exemplo: horario: {0:[["18:00","23:00"]],1:[],2:[["18:00","23:00"]],3:[["18:00","23:00"]],4:[["18:00","23:00"]],5:[["18:00","23:59"]],6:[["18:00","23:59"]]}
    bloquearForaDoHorario: true = impede enviar o pedido quando fechado; false = deixa enviar com aviso. */
-const CONFIG = { whatsapp: "5519989369750", nomeLoja: "Bacon's Hot Dog", instagram: "bacons_hotdog", horario: {0:[["19:00","23:59"]],1:[["19:00","23:59"]],2:[],3:[],4:[["19:00","23:59"]],5:[["19:00","23:59"]],6:[["19:00","23:59"]]}, bloquearForaDoHorario: false, freteMin: 3, freteMax: 4 };
+const CONFIG = { whatsapp: "5519989369750", nomeLoja: "Bacon's Hot Dog", instagram: "bacons_hotdog", horario: {0:[["19:00","23:59"]],1:[["19:00","23:59"]],2:[],3:[],4:[["19:00","23:59"]],5:[["19:00","23:59"]],6:[["19:00","23:59"]]}, bloquearForaDoHorario: false, freteMin: 3, freteMax: 4,
+  loja: {lat:-22.9652, lon:-47.0907},          /* ponto de partida: Rua Aparecida Leopoldina Faustino (precisão de rua) */
+  faixas: [{ate:1.5,taxa:3},{ate:3,taxa:4}],   /* distância estimada (km) até a loja -> taxa. VALORES DE TESTE: ajustar com o dono */
+  fatorRota: 1.3 };                            /* linha reta x 1,3 = distância aproximada pelas ruas */
 const freteTxt=()=>"de R$ "+CONFIG.freteMin.toFixed(2).replace(".",",")+" a R$ "+CONFIG.freteMax.toFixed(2).replace(".",",");
 const CAT_IMG = {
   burger:{src:"img/burger.webp",contain:true},
@@ -505,6 +513,68 @@ function openCart(){renderCart();$("#ovCart").classList.add("open");document.bod
 addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("#ovCart").classList.contains("open"))closeCart();else if($("#ovItem").classList.contains("open"))closeItem()});
 function closeCart(){$("#ovCart").classList.remove("open");document.body.style.overflow=""}
 function cartQty(i,d){cart[i].qty+=d;if(cart[i].qty<=0)cart.splice(i,1);save();updateBar();renderCart()}
+/* ===== FRETE POR DISTÂNCIA (gratuito: ViaCEP + OpenStreetMap/Nominatim) ===== */
+let FR={st:"",km:0,taxa:null,rua:"",bairro:"",cidade:""};   // st: "", "busca", "cep", "ok", "fora", "erro"
+let frTimer=0,frSeq=0;const frCache={};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const hav=(a,b)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lon-a.lon),h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+async function osm(q){
+  if(q in frCache)return frCache[q];
+  const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q="+encodeURIComponent(q),{headers:{"Accept-Language":"pt-BR"}});
+  if(!r.ok)throw new Error("osm");
+  const j=await r.json(),v=j[0]?{lat:+j[0].lat,lon:+j[0].lon}:null;frCache[q]=v;return v;
+}
+async function calcFrete(){
+  const my=++frSeq,cep=(info.cep||"").replace(/\D/g,""),num=(info.num||"").trim();
+  if(cep.length!==8){FR={st:"",km:0,taxa:null,rua:"",bairro:"",cidade:""};updFrete();return}
+  FR.st="busca";updFrete();
+  try{
+    const v=await (await fetch("https://viacep.com.br/ws/"+cep+"/json/")).json();
+    if(my!==frSeq)return;
+    if(v.erro){FR={st:"erro",km:0,taxa:null,rua:"",bairro:"",cidade:""};updFrete();return}
+    FR.rua=v.logradouro||"";FR.bairro=v.bairro||"";FR.cidade=v.localidade||"";
+    if(!num){FR.st="cep";updFrete();return}
+    const tries=[`${v.logradouro}, ${v.bairro}, ${v.localidade}, ${v.uf}, Brasil`,`${v.logradouro}, ${v.localidade}, ${v.uf}, Brasil`];
+    let pt=null;
+    for(let i=0;i<tries.length&&!pt;i++){ if(i)await sleep(1100); pt=await osm(tries[i]); if(my!==frSeq)return }
+    if(!pt){FR.st="erro";updFrete();return}
+    const km=hav(CONFIG.loja,pt)*CONFIG.fatorRota;
+    FR.km=km;
+    const f=CONFIG.faixas.find(x=>km<=x.ate);
+    if(!f||km>60){FR.st=km>60?"erro":"fora";FR.taxa=null}else{FR.st="ok";FR.taxa=f.taxa}
+    updFrete();
+  }catch(e){ if(my===frSeq){FR.st="erro";updFrete()} }
+}
+function agendaFrete(){clearTimeout(frTimer);frTimer=setTimeout(calcFrete,800)}
+const kmTxt=k=>(k<10?k.toFixed(1):Math.round(k)).toString().replace(".",",")+" km";
+function enderecoFinal(){
+  if(FR.rua&&(info.num||"").trim()) return `${FR.rua}, ${info.num.trim()} - ${FR.bairro}, ${FR.cidade}, CEP ${info.cep}`+((info.comp||"").trim()?` (${info.comp.trim()})`:"");
+  return (info.end||"").trim();
+}
+function freteBox(){
+  const g=`Taxa de entrega ${freteTxt()}, conforme o seu endereço.`;
+  if(FR.st==="busca")return `<div class="fnote wait"><span aria-hidden="true">🛵</span><div>Calculando a taxa de entrega…</div></div>`;
+  if(FR.st==="cep")return `<div class="fnote"><span aria-hidden="true">🛵</span><div>Informe o <b>número</b> para calcular a taxa de entrega.</div></div>`;
+  if(FR.st==="ok")return `<div class="fnote ok"><span aria-hidden="true">✔</span><div><b>Taxa de entrega: ${brl(FR.taxa)}</b> (cerca de ${kmTxt(FR.km)} da loja). Conferimos o endereço pelo WhatsApp antes de preparar o pedido.</div></div>`;
+  if(FR.st==="fora")return `<div class="fnote"><span aria-hidden="true">🛵</span><div>Seu endereço fica um pouco além da nossa área de entrega padrão (cerca de ${kmTxt(FR.km)}). Envie o pedido e confirmamos pelo WhatsApp se conseguimos entregar e qual o valor.</div></div>`;
+  if(FR.st==="erro")return `<div class="fnote"><span aria-hidden="true">🛵</span><div><b>${g}</b> Não conseguimos calcular agora: confirmamos o valor e se entregamos na sua região pelo WhatsApp, antes de preparar o pedido.</div></div>`;
+  return `<div class="fnote"><span aria-hidden="true">🛵</span><div><b>${g}</b> Informe o CEP e o número para ver o valor exato da entrega.</div></div>`;
+}
+function addrArea(){
+  const l=FR.rua?`<div class="addrline">📍 ${esc(FR.rua)}${FR.bairro?`, ${esc(FR.bairro)}`:""} · ${esc(FR.cidade)}</div>`:"";
+  const manual=FR.st==="erro"?`<div class="field"><input type="text" id="fEnd" placeholder="Endereço completo: rua, número e bairro" value="${esc(info.end||"")}" autocomplete="street-address"></div>`:"";
+  return l+manual;
+}
+function updFrete(){
+  const a=$("#fAddr"),b=$("#freteBox");if(!a||!b)return;
+  a.innerHTML=addrArea();b.innerHTML=freteBox();bindForm();renderFoot();
+}
+function bindForm(){
+  const map={fNome:"nome",fEnd:"end",fTroco:"troco",fObs:"obs",fComp:"comp"};
+  Object.keys(map).forEach(id=>{const el=$("#"+id);if(el)el.oninput=()=>{info[map[id]]=el.value;save()}});
+  const c=$("#fCep");if(c)c.oninput=()=>{const d=c.value.replace(/\D/g,"").slice(0,8);c.value=d.length>5?d.slice(0,5)+"-"+d.slice(5):d;info.cep=c.value;save();if(d.length===8){FR.st=(info.num||'').trim()?'busca':FR.st;++frSeq;FR.taxa=null;updFrete();agendaFrete()}else{clearTimeout(frTimer);++frSeq;FR={st:"",km:0,taxa:null,rua:"",bairro:"",cidade:""};updFrete()}};
+  const n=$("#fNum");if(n)n.oninput=()=>{info.num=n.value;save();if((info.cep||"").replace(/\D/g,"").length===8){FR.st=n.value.trim()?'busca':'cep';++frSeq;FR.taxa=null;updFrete();agendaFrete()}};
+}
 function renderCart(){
   if(!cart.length){
     $("#cartBody").innerHTML=`<div class="empty"><b>🌭</b>Seu pedido está vazio.<br>Escolha algo no cardápio!</div>`;
@@ -523,30 +593,44 @@ function renderCart(){
     <div class="lbl" style="margin-top:20px">Seus dados</div>
     <div class="field"><input type="text" id="fNome" placeholder="Seu nome" value="${esc(info.nome||"")}" autocomplete="name"></div>
     <div class="field seg"><button class="${ent?"on":""}" onclick="setTipo('entrega')">🛵 Entrega</button><button class="${ent?"":"on"}" onclick="setTipo('retirada')">🏃 Retirada</button></div>
-    ${ent?`<div class="field"><input type="text" id="fEnd" placeholder="Endereço completo: rua, número, bairro e referência" value="${esc(info.end||"")}" autocomplete="street-address"></div><div class="fnote"><span aria-hidden="true">🛵</span><div><b>Taxa de entrega ${freteTxt()}</b>, conforme o seu endereço. Informe rua, número e bairro: confirmamos o valor e se entregamos na sua região pelo WhatsApp, antes de preparar o pedido.</div></div>`:""}
+    ${ent?`<div class="field two"><input type="text" id="fCep" inputmode="numeric" maxlength="9" placeholder="CEP" value="${esc(info.cep||"")}" autocomplete="postal-code"><input type="text" id="fNum" placeholder="Número" value="${esc(info.num||"")}" autocomplete="off"></div><div id="fAddr">${addrArea()}</div><div class="field"><input type="text" id="fComp" placeholder="Complemento ou ponto de referência (opcional)" value="${esc(info.comp||"")}"></div><div id="freteBox">${freteBox()}</div>`:""}
     <div class="field"><select id="fPag" onchange="info.pag=this.value;save();renderCart()">
       ${["Pix","Cartão de crédito","Cartão de débito","Dinheiro"].map(p=>`<option ${info.pag===p?"selected":""}>${p}</option>`).join("")}</select></div>
     ${info.pag==="Dinheiro"?`<div class="field"><input type="text" id="fTroco" placeholder="Troco para quanto?" value="${esc(info.troco||"")}"></div>`:""}
     <div class="field"><textarea id="fObs" placeholder="Observações gerais do pedido (opcional)">${esc(info.obs||"")}</textarea></div>`;
+  renderFoot();
+
+  bindForm();
+  if(ent&&FR.st===""&&(info.cep||"").replace(/\D/g,"").length===8&&(info.num||"").trim())calcFrete();
+}
+function freteFoot(){
+  if(FR.st==='ok')return `<div class="tl"><span>Itens</span><b>${brl(cartTotal())}</b></div>
+    <div class="tl"><span>Taxa de entrega</span><b>${brl(FR.taxa)}</b></div>
+    <div class="totals"><span>Total</span><span>${brl(cartTotal()+FR.taxa)}</span></div>
+    <div style="font-size:12px;color:var(--muted);margin:-8px 0 12px">Taxa calculada pela distância até o seu endereço.</div>`;
+  return `<div class="tl"><span>Itens</span><b>${brl(cartTotal())}</b></div>
+    <div class="tl"><span>Taxa de entrega</span><b>${FR.st==='fora'?'a confirmar':freteTxt()}</b></div>
+    <div class="totals est"><span>${FR.st==='fora'?'Total dos itens':'Total estimado'}</span><span>${FR.st==='fora'?brl(cartTotal())+' + entrega':brl(cartTotal()+CONFIG.freteMin)+' a '+brl(cartTotal()+CONFIG.freteMax)}</span></div>
+    <div style="font-size:12px;color:var(--muted);margin:-6px 0 12px">O valor exato da entrega é confirmado pelo seu endereço.</div>`;
+}
+function renderFoot(){
+  const ent=info.tipo==="entrega";
   const ss=storeStatus(),closed=ss&&!ss.open,block=closed&&CONFIG.bloquearForaDoHorario;
-  $("#cartFoot").innerHTML=(closed?`<div class="closed-note">${block?"Estamos fechados no momento e não estamos aceitando pedidos.":"Estamos fechados no momento. Você pode enviar o pedido e a gente responde assim que abrir."}${ss.next?` Abrimos ${ss.next}.`:""}</div>`:"")+(ent?`<div class="tl"><span>Itens</span><b>${brl(cartTotal())}</b></div>
-    <div class="tl"><span>Taxa de entrega</span><b>${freteTxt()}</b></div>
-    <div class="totals est"><span>Total estimado</span><span>${brl(cartTotal()+CONFIG.freteMin)} a ${brl(cartTotal()+CONFIG.freteMax)}</span></div>
-    <div style="font-size:12px;color:var(--muted);margin:-6px 0 12px">O valor exato da entrega é confirmado pelo seu endereço.</div>`
+  $("#cartFoot").innerHTML=(closed?`<div class="closed-note">${block?"Estamos fechados no momento e não estamos aceitando pedidos.":"Estamos fechados no momento. Você pode enviar o pedido e a gente responde assim que abrir."}${ss.next?` Abrimos ${ss.next}.`:""}</div>`:"")+(ent?freteFoot()
    :`<div class="totals"><span>Total</span><span>${brl(cartTotal())}</span></div>
     <div style="font-size:12px;color:var(--muted);margin:-8px 0 12px">Retirada no local, sem taxa.</div>`)+`
     <button class="btn wa" onclick="sendWA()"${block?" disabled":""}><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 .9-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>Enviar pedido no WhatsApp</button>`;
-  ["fNome","fEnd","fTroco","fObs"].forEach(id=>{const el=$("#"+id);if(el)el.oninput=()=>{info[{fNome:"nome",fEnd:"end",fTroco:"troco",fObs:"obs"}[id]]=el.value;save()}});
 }
 function setTipo(t){info.tipo=t;save();renderCart()}
 
 function sendWA(){
+  if(info.tipo==="entrega"&&FR.st==="busca"){toast("Calculando a taxa de entrega, só um instante");return}
   if(!info.nome||!info.nome.trim()){toast("Informe seu nome 🙂");$("#fNome")&&$("#fNome").focus();return}
-  if(info.tipo==="entrega"&&(!info.end||!info.end.trim())){toast("Informe o endereço de entrega");$("#fEnd")&&$("#fEnd").focus();return}
+  if(info.tipo==="entrega"&&!enderecoFinal()){toast(FR.st==="cep"?"Informe o número do endereço":"Informe o CEP e o número do endereço");($("#fNum")||$("#fEnd"))&&($("#fNum")||$("#fEnd")).focus();return}
   const ss=storeStatus();
   if(ss&&!ss.open&&CONFIG.bloquearForaDoHorario){toast("Estamos fechados no momento"+(ss.next?". Abrimos "+ss.next:""));return}
   let m=`🔥 *NOVO PEDIDO: ${CONFIG.nomeLoja}* 🔥\n`+(ss&&!ss.open?`⚠️ _Pedido feito fora do horário de funcionamento_\n`:"")+`\n*Cliente:* ${info.nome.trim()}\n*Tipo:* ${info.tipo==="entrega"?"Entrega 🛵":"Retirada 🏃"}\n`;
-  if(info.tipo==="entrega") m+=`*Endereço:* ${info.end.trim()}\n`;
+  if(info.tipo==="entrega") m+=`*Endereço:* ${enderecoFinal()}\n`;
   m+=`\n*ITENS*\n`;
   cart.forEach(l=>{const it=ALL[l.id];
     m+=`\n▪️ ${l.qty}x *${it.name}*: ${brl(lineTotal(l))}\n`;
@@ -554,7 +638,7 @@ function sendWA(){
     if(l.note) m+=`    📝 ${l.note}\n`;
   });
   m+=`\n*Total dos itens:* ${brl(cartTotal())}\n`;
-  if(info.tipo==="entrega") m+=`*Taxa de entrega:* ${freteTxt()} (confirmar pelo endereço)\n*Total estimado:* ${brl(cartTotal()+CONFIG.freteMin)} a ${brl(cartTotal()+CONFIG.freteMax)}\n`;
+  if(info.tipo==="entrega") m+=FR.st==="ok"?`*Taxa de entrega:* ${brl(FR.taxa)} (cerca de ${kmTxt(FR.km)})\n*Total:* ${brl(cartTotal()+FR.taxa)}\n`:FR.st==="fora"?`*Taxa de entrega:* a confirmar (endereço a cerca de ${kmTxt(FR.km)} da loja)\n`:`*Taxa de entrega:* ${freteTxt()} (confirmar pelo endereço)\n*Total estimado:* ${brl(cartTotal()+CONFIG.freteMin)} a ${brl(cartTotal()+CONFIG.freteMax)}\n`;
   m+=`*Pagamento:* ${info.pag}`;
   if(info.pag==="Dinheiro"&&info.troco) m+=`, troco para R$ ${String(info.troco).replace(/^\s*R\$\s*/i,"").trim()}`;
   if(info.obs&&info.obs.trim()) m+=`\n*Obs.:* ${info.obs.trim()}`;
@@ -564,7 +648,7 @@ function sendWA(){
   showSent(wa);
 }
 function showSent(wa){
-  $("#cartBody").innerHTML=`<div class="empty"><b>💬</b><strong style="color:#fff;font-size:18px">Quase lá!</strong><br>Abrimos o WhatsApp com o seu pedido pronto.<br><span style="color:var(--gold)">É só tocar em <b style="display:inline;font-size:inherit">Enviar</b> lá.</span><br><span style="font-size:12.5px">Seu pedido só chega pra gente depois que você enviar a mensagem.</span>${info.tipo==="entrega"?`<br><span style="font-size:12.5px">Vamos confirmar a taxa de entrega pelo seu endereço.</span>`:""}</div>`;
+  $("#cartBody").innerHTML=`<div class="empty"><b>💬</b><strong style="color:#fff;font-size:18px">Quase lá!</strong><br>Abrimos o WhatsApp com o seu pedido pronto.<br><span style="color:var(--gold)">É só tocar em <b style="display:inline;font-size:inherit">Enviar</b> lá.</span><br><span style="font-size:12.5px">Seu pedido só chega pra gente depois que você enviar a mensagem.</span>${info.tipo==="entrega"?`<br><span style="font-size:12.5px">Vamos conferir o endereço e a taxa de entrega.</span>`:""}</div>`;
   $("#cartFoot").innerHTML=`<a class="btn wa" href="${esc(wa)}" target="_blank" rel="noopener" style="text-decoration:none"><span>Abrir o WhatsApp de novo</span></a>
     <button class="btn" style="margin-top:10px;background:var(--panel2);box-shadow:none;color:#fff;border:1px solid var(--line)" onclick="cart=[];save();updateBar();closeCart()"><span>Já enviei, fazer novo pedido</span></button>`;
 }
