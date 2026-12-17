@@ -276,8 +276,6 @@ main,.nav,.ticker{position:relative;z-index:1}
 .natal-x{position:absolute;top:10px;right:12px;z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.45);color:#fff;font-size:22px;line-height:1;cursor:pointer}
 .natal-eyebrow{display:block;font:700 11.5px var(--head);letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
 .natal-box h3{margin:10px 0 14px;font-family:var(--serif);font-weight:900;font-size:clamp(24px,7vw,30px);line-height:1.1;color:#fff}
-.natal-dica{margin:-6px 0 14px;font:600 12px var(--head);letter-spacing:.06em;color:var(--gold);animation:dica 1.6s ease-in-out infinite}.natal-dica[hidden]{display:none}
-@keyframes dica{0%,100%{opacity:.55}50%{opacity:1}}
 .natal-box .nd{padding:12px 14px;margin-bottom:8px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
 .natal-box .nd b{display:block;font:800 17px var(--head);color:#fff}
 .natal-box .nd span{display:block;margin-top:2px;font:700 15px var(--head);color:var(--gold)}
@@ -388,7 +386,6 @@ main,.nav,.ticker{position:relative;z-index:1}
     <div class="natal-txt">
       <h3 id="natalT">Horário especial de Natal e Ano Novo</h3>
       <div id="natalDatas"></div>
-      <div class="natal-dica" id="natalDica" hidden>🔊 Toque na tela para ouvir</div>
       <button type="button" class="cta" id="natalGo" onclick="natalFechar()">Ver cardápio</button>
     </div>
   </div>
@@ -976,50 +973,11 @@ function tickerBuild(){
   box.innerHTML=it.join("")+it.join("");
   const chars=(nat.length?[...nat,...nat]:base).join("").length;box.style.animationDuration=Math.round(28*chars/130)+"s";
 }
-/* ---- som do pop-up de Natal: guizos + "ho, ho, ho", gerado no navegador (sem arquivo de áudio) ---- */
-function natalSomTocar(ctx){
-  const t0=ctx.currentTime+.05,out=ctx.createGain();out.gain.value=1.5;
-  const comp=ctx.createDynamicsCompressor();out.connect(comp);comp.connect(ctx.destination);
-  const ruido=(()=>{const b=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.3),ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b})();
-  const sino=(t,v)=>[2093,3136,4186,5274,6272].forEach((f,i)=>{
-    const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=f*(1+(Math.random()-.5)*.012);
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v/(i+1.5),t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.3+Math.random()*.15);
-    o.connect(g);g.connect(out);o.start(t);o.stop(t+.5)});
-  const ho=(t,f0,f1,dur,v)=>{
-    const o=ctx.createOscillator();o.type="sawtooth";o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
-    const vib=ctx.createOscillator(),vg=ctx.createGain();vib.frequency.value=5.5;vg.gain.value=2.5;vib.connect(vg);vg.connect(o.frequency);
-    const env=ctx.createGain();env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(v,t+.05);env.gain.setValueAtTime(v,t+dur*.55);env.gain.exponentialRampToValueAtTime(.001,t+dur);
-    [[480,6,1.4],[820,8,1.3],[1300,8,.8],[2500,10,.4]].forEach(([f,q,a])=>{const bp=ctx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=f;bp.Q.value=q;const g=ctx.createGain();g.gain.value=a;o.connect(bp);bp.connect(g);g.connect(env)});
-    env.connect(out);o.start(t);vib.start(t);o.stop(t+dur+.05);vib.stop(t+dur+.05);
-    const n=ctx.createBufferSource();n.buffer=ruido;const nb=ctx.createBiquadFilter();nb.type="bandpass";nb.frequency.value=1400;nb.Q.value=.8;
-    const ng=ctx.createGain();ng.gain.setValueAtTime(0,t);ng.gain.linearRampToValueAtTime(v*.5,t+.02);ng.gain.exponentialRampToValueAtTime(.001,t+.1);
-    n.connect(nb);nb.connect(ng);ng.connect(out);n.start(t);n.stop(t+.12)};
-  for(let i=0;i<9;i++)sino(t0+i*.075+Math.random()*.03,.1);
-  ho(t0+.75,125,100,.34,.9);ho(t0+1.2,118,96,.34,.9);ho(t0+1.65,110,82,.5,1);
-  for(let i=0;i<7;i++)sino(t0+2.0+i*.09+Math.random()*.03,.09);
-}
-let natalAudio=null,natalSomTocou=false,natalGesto=null;
-function natalSilencio(){   /* iPhone: tocar um áudio mudo "destrava" o Web Audio mesmo com o botão de silêncio ligado */
-  try{const n=800,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
-    w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);b.fill(128,44);
-    const a=new Audio(URL.createObjectURL(new Blob([b],{type:"audio/wav"})));a.play().catch(()=>{})}catch(e){}}
-function natalSomDesarmar(){const d=$("#natalDica");if(d)d.hidden=true;if(natalGesto){["pointerup","touchend","click","keydown"].forEach(e=>document.removeEventListener(e,natalGesto,true));natalGesto=null}}
-function natalSomIniciar(){
-  if(natalSomTocou||natalGesto)return;
-  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-  try{natalAudio=natalAudio||new AC()}catch(e){return}
-  const tocar=()=>{if(natalSomTocou||!$("#natalOv").classList.contains("open"))return;natalSilencio();
-    Promise.resolve(natalAudio.resume()).then(()=>{if(natalAudio.state==="running"&&!natalSomTocou){natalSomTocou=true;natalSomDesarmar();natalSomTocar(natalAudio)}}).catch(()=>{})};
-  if(natalAudio.state==="running"){tocar();return}      // já liberado (a pessoa já tinha tocado no site)
-  {const d=$("#natalDica");if(d)d.hidden=false}
-  natalGesto=e=>{if(e.target.closest&&e.target.closest(".natal-x,#natalGo"))return;tocar()};   // senão, toca no 1º toque dentro do pop-up
-  ["pointerup","touchend","click","keydown"].forEach(e=>document.addEventListener(e,natalGesto,true));
-}
 function natalAbrir(){
   const gr=natalGrupos(),ov=$("#natalOv");if(!gr.length||!ov)return;natalFx();
   $("#natalDatas").innerHTML=gr.map(g=>`<div class="nd"><b>${g.txt}</b><span>${g.t}</span></div>`).join("");
-  ov.classList.add("open");document.body.classList.add("natal-lock");natalSomIniciar();setTimeout(()=>{const b=$("#natalGo");b&&b.focus({preventScroll:true})},60)}
-function natalFechar(){const ov=$("#natalOv");if(!ov)return;natalSomDesarmar();ov.classList.remove("open");document.body.classList.remove("natal-lock");try{sessionStorage.setItem("bacons_natal","1")}catch(e){}}
+  ov.classList.add("open");document.body.classList.add("natal-lock");setTimeout(()=>{const b=$("#natalGo");b&&b.focus({preventScroll:true})},60)}
+function natalFechar(){const ov=$("#natalOv");if(!ov)return;ov.classList.remove("open");document.body.classList.remove("natal-lock");try{sessionStorage.setItem("bacons_natal","1")}catch(e){}}
 function refreshStatus(){
   const st=storeStatus(),el=$("#statusHero"),hl=$("#hoursList");
   if(!st){el.classList.remove("on");hl.classList.remove("on");return}
