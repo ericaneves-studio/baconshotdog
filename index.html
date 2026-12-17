@@ -321,9 +321,16 @@ const ADICIONAIS = [
   ["Doritos",10],["Queijo Ralado",4],["Purê de Batata",5],["Milho ou Ervilha",3],["Maionese Temp. Viagem",3]
 ].map(([n,p],i)=>({id:"a"+i,name:n,price:p}));
 
-const TRAD = "vinagrete, ervilha, milho, purê, batata palha";
-const ESP  = "milho, purê, batata palha, bacon, queijo ralado, maionese especial";
-const PREN = "ketchup, maionese, mostarda, catupiry, purê, queijo ralado, batata palha";
+/* Textos dos hot dogs: monta "a, b e c." para todos seguirem o mesmo padrão */
+const L = arr => arr.slice(0,-1).join(", ")+" e "+arr[arr.length-1]+".";
+const BATATA = "purê de batata (batata de verdade 😉)";
+const sal = (n,pao) => pao?"Pão, salsicha Perdigão":(n>1?n+" salsichas Perdigão":"1 salsicha Perdigão");
+// Tradicional: vinagrete, milho verde, ervilha, [recheio], purê e batata palha
+const trad = (n,pao,extra) => sal(n,pao)+", "+L(["vinagrete","milho verde","ervilha",...(extra?[extra]:[]),BATATA,"batata palha"]);
+// Especial: base + cobertura
+const esp = (n,pao,extras) => sal(n,pao)+", "+L(["milho verde",BATATA,"batata palha","bacon","queijo ralado","maionese especial",...extras]);
+// Prensado
+const pren = (extra) => sal(1,false)+", "+L([extra,"ketchup","maionese","mostarda","catupiry original",BATATA,"queijo ralado","batata palha"]);
 
 const CATS = [
   {id:"burger", title:["Hambúrguer","Artesanal"], items:[
@@ -335,36 +342,36 @@ const CATS = [
     ["X-Bacon Especial",52,"Hambúrguer, queijo, alface, tomate, milho, bacon, cream cheese."]
   ]},
   {id:"trad", title:["Hot Dog","Tradicional no Pão"], sub:"Servido no pão — 1 salsicha", items:[
-    ["Tradicional (pão)",22,`1 salsicha, ${TRAD}.`],
-    ["Trad. Hambúrguer (pão)",28,`1 salsicha, ${TRAD}, hambúrguer.`],
-    ["Trad. Frango (pão)",28,`1 salsicha, ${TRAD}, frango desfiado.`],
-    ["Trad. Calabresa (pão)",28,`1 salsicha, ${TRAD}, calabresa.`],
-    ["Trad. Bacon (pão)",37,`1 salsicha, ${TRAD}, bacon.`],
-    ["Trad. Frango Catupiry (pão)",37,"Pão, salsicha Perdigão, vinagrete, milho verde, ervilha, frango desfiado, catupiry original, purê de batata (batata de verdade 😉) e batata palha."]
+    ["Tradicional (pão)",22,trad(1,true)],
+    ["Trad. Hambúrguer (pão)",28,trad(1,true,"hambúrguer")],
+    ["Trad. Frango (pão)",28,trad(1,true,"frango desfiado")],
+    ["Trad. Calabresa (pão)",28,trad(1,true,"calabresa")],
+    ["Trad. Bacon (pão)",37,trad(1,true,"bacon")],
+    ["Trad. Frango Catupiry (pão)",37,trad(1,true,"frango desfiado, catupiry original")]
   ]},
   {id:"tband", title:["Hot Dog","Tradicional na Bandeja"], sub:"Servido na bandeja — 2 salsichas", items:[
-    ["Tradicional (bandeja)",32,`2 salsichas, ${TRAD}.`],
-    ["Trad. Hambúrguer (bandeja)",38,`2 salsichas, ${TRAD}, hambúrguer.`],
-    ["Trad. Frango (bandeja)",38,`2 salsichas, ${TRAD}, frango desfiado.`],
-    ["Trad. Calabresa (bandeja)",38,`2 salsichas, ${TRAD}, calabresa.`],
-    ["Trad. Bacon (bandeja)",44,`2 salsichas, ${TRAD}, bacon.`],
-    ["Trad. Frango Catupiry (bandeja)",44,"2 salsichas Perdigão, vinagrete, milho verde, ervilha, frango desfiado, catupiry original, purê de batata (batata de verdade 😉) e batata palha."]
+    ["Tradicional (bandeja)",32,trad(2,false)],
+    ["Trad. Hambúrguer (bandeja)",38,trad(2,false,"hambúrguer")],
+    ["Trad. Frango (bandeja)",38,trad(2,false,"frango desfiado")],
+    ["Trad. Calabresa (bandeja)",38,trad(2,false,"calabresa")],
+    ["Trad. Bacon (bandeja)",44,trad(2,false,"bacon")],
+    ["Trad. Frango Catupiry (bandeja)",44,trad(2,false,"frango desfiado, catupiry original")]
   ]},
   {id:"esp", title:["Hot Dog","Especial no Pão"], sub:"Servido no pão — 1 salsicha", items:[
-    ["Dog. Cheddar Doritos (pão)",55,`1 salsicha, ${ESP}, cheddar, Doritos.`],
-    ["Dog. Cream Cheese Doritos (pão)",55,`1 salsicha, ${ESP}, cream cheese, alho frito, Doritos.`],
-    ["Dog. Catupiry Cheddar Doritos (pão)",55,`1 salsicha, ${ESP}, catupiry, cheddar, alho frito, Doritos.`]
+    ["Dog. Cheddar Doritos (pão)",55,esp(1,true,["cheddar","Doritos"])],
+    ["Dog. Cream Cheese Doritos (pão)",55,esp(1,true,["cream cheese","alho frito","Doritos"])],
+    ["Dog. Catupiry Cheddar Doritos (pão)",55,esp(1,true,["catupiry original","cheddar","alho frito","Doritos"])]
   ]},
   {id:"eband", title:["Hot Dog","Especial na Bandeja"], sub:"Com o dobro de recheio — sem pão", items:[
-    ["Dog. Cheddar Dorito (bandeja)",65,`2 salsichas, ${ESP}, cheddar, Doritos.`],
-    ["Dog. Cream Cheese Doritos (bandeja)",65,`2 salsichas, ${ESP}, cream cheese, alho frito, Doritos.`],
-    ["Dog. Catupiry Cheddar Doritos (bandeja)",65,`2 salsichas, ${ESP}, catupiry, cheddar, alho frito, Doritos.`]
+    ["Dog. Cheddar Doritos (bandeja)",65,esp(2,false,["cheddar","Doritos"])],
+    ["Dog. Cream Cheese Doritos (bandeja)",65,esp(2,false,["cream cheese","alho frito","Doritos"])],
+    ["Dog. Catupiry Cheddar Doritos (bandeja)",65,esp(2,false,["catupiry original","cheddar","alho frito","Doritos"])]
   ]},
   {id:"pren", title:["Dog","Prensado"], items:[
-    ["Frango (prensado)",32,`1 salsicha, frango, ${PREN}.`],
-    ["Hambúrguer (prensado)",32,`1 salsicha, hambúrguer, ${PREN}.`],
-    ["Bacon (prensado)",36,`1 salsicha, bacon, ${PREN}.`],
-    ["Paranazinho",30,"2 salsichas, ketchup, maionese, mostarda, frango, alface, batata palha."]
+    ["Frango (prensado)",32,pren("frango")],
+    ["Hambúrguer (prensado)",32,pren("hambúrguer")],
+    ["Bacon (prensado)",36,pren("bacon")],
+    ["Paranazinho",30,sal(2,false)+", "+L(["ketchup","maionese","mostarda","frango","alface","batata palha"])]
   ]},
   {id:"beb", title:["Nossas","Bebidas"], sub:"Bebidas — toque no + e já vai pro pedido", emoji:"🥤", items:[
     ["Coca-Cola 350ml",7,"Lata 350 ml.",true],
