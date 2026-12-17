@@ -368,7 +368,11 @@ const CONFIG = { whatsapp: "5519989369750", nomeLoja: "Bacon's Hot Dog", instagr
     {bairro:"icarai", taxa:7, nome:"Jardim Icaraí"},
     {bairro:"jardim das bandeiras", taxa:5, nome:"Jardim das Bandeiras"},
     {bairro:"santa rita de cassia", taxa:4, nome:"Núcleo Santa Rita de Cássia"},
-    {bairro:"vila lourdes", taxa:6, nome:"Vila Lourdes"},   /* antes da regra 13049, para o Oziel não cair nos R$ 10 */
+    {bairro:"vila lourdes", taxa:6, nome:"Vila Lourdes"},
+    {bairro:"nossa senhora de lourdes", taxa:6, nome:"Jardim Nossa Senhora de Lourdes"},
+    {bairro:"jardim do lago continuacao", taxa:8, nome:"Jardim do Lago Continuação (as ruas com CEP próprio acima têm prioridade)"},
+    {bairro:"jardim do lago", exato:true, taxa:10, nome:"Jardim do Lago, perto do Campinas Shopping"},
+    /* o 13049 vem depois do Parque Oziel (R$ 7), para o Oziel não cair nos R$ 10 do Swiss Park */
     {de:13049000, ate:13049999, taxa:10, nome:"Swiss Park (CEP 13049, vários condomínios)"}
   ],
   /* Endereço que NÃO está nas regras acima: estimativa pela distância até a loja (mostrada ao cliente como "estimada, confirmada pela loja"). */
@@ -381,7 +385,7 @@ const freteTxt=()=>"confirmada pela loja";
 const normT=t=>(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 function taxaPorRegiao(cep,bairro){
   const n=+cep,b=normT(bairro);
-  const r=CONFIG.regrasFrete.find(r=>r.cep?r.cep===cep:r.de?(n>=r.de&&n<=r.ate):r.bairro?b.includes(r.bairro):false);
+  const r=CONFIG.regrasFrete.find(r=>r.cep?r.cep===cep:r.de?(n>=r.de&&n<=r.ate):r.bairro?(r.exato?b===r.bairro:b.includes(r.bairro)):false);
   return r?r.taxa:null;
 }
 const CAT_IMG = {
