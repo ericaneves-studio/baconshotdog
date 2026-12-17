@@ -6,6 +6,19 @@
 <title>Bacon's Hot Dog — Faça seu pedido</title>
 <meta name="description" content="Hambúrguer artesanal e hot dogs. Monte seu pedido e envie direto no WhatsApp.">
 <meta name="theme-color" content="#070707">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="canonical" href="https://ericaneves-studio.github.io/baconshotdog/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Bacon's Hot Dog">
+<meta property="og:title" content="Bacon's Hot Dog — Faça seu pedido">
+<meta property="og:description" content="Hambúrguer artesanal e hot dogs. Monte seu pedido e envie direto no WhatsApp.">
+<meta property="og:url" content="https://ericaneves-studio.github.io/baconshotdog/">
+<meta property="og:image" content="https://ericaneves-studio.github.io/baconshotdog/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Playfair+Display:ital,wght@1,700;1,800;1,900&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
@@ -204,7 +217,7 @@ main,.nav,.ticker{position:relative;z-index:1}
 <header class="hero">
   <div class="hero-in">
     <div class="hero-txt">
-      <img class="logo" src="logo.png" alt="Bacon's Hot Dog" width="400" height="397">
+      <img class="logo" src="logo.webp" alt="Bacon's Hot Dog" width="400" height="397">
       <div class="eyebrow">Hambúrguer artesanal &amp; hot dogs</div>
       <h1>Monte seu pedido<em>e mande no zap</em></h1>
       <p>Escolha seu lanche, capriche nos adicionais e a gente recebe tudo pronto no WhatsApp.</p>
@@ -226,7 +239,7 @@ main,.nav,.ticker{position:relative;z-index:1}
 <footer>
   <div class="fire-bg" aria-hidden="true"><img class="f1" src="img/fogo.webp" alt=""><img class="f2" src="img/fogo.webp" alt=""></div>
   <canvas id="sparksFoot"></canvas>
-  <img src="logo.png" alt="Bacon's Hot Dog">
+  <img src="logo.webp" alt="Bacon's Hot Dog">
   <p class="bio">Trabalhamos com produtos de qualidade que são produzidos diariamente por nós. Nosso hambúrguer artesanal e nosso purê de batata 🥔 estão sempre fresquinhos esperando você. Que Deus abençoe cada um de vocês.</p>
   <p>Pedido enviado direto para o nosso WhatsApp 🔥</p>
   <div class="hours" id="hoursList"></div>
@@ -240,12 +253,12 @@ main,.nav,.ticker{position:relative;z-index:1}
 </button>
 
 <!-- Modal de item -->
-<div class="overlay" id="ovItem" onclick="if(event.target===this)closeItem()">
+<div class="overlay" id="ovItem" role="dialog" aria-modal="true" aria-label="Detalhes do item" onclick="if(event.target===this)closeItem()">
   <div class="sheet">
     <div class="sh-head"><img class="bg" id="miImg" alt=""><button class="x" onclick="closeItem()" aria-label="Fechar">✕</button><h3 id="miName"></h3><p id="miDesc"></p></div>
     <div class="sh-body">
       <div class="lbl">Quantidade</div>
-      <div class="qty"><div class="step"><button onclick="itemQty(-1)">−</button><span id="miQty">1</span><button class="p" onclick="itemQty(1)">+</button></div></div>
+      <div class="qty"><div class="step"><button onclick="itemQty(-1)" aria-label="Diminuir quantidade">−</button><span id="miQty">1</span><button class="p" onclick="itemQty(1)" aria-label="Aumentar quantidade">+</button></div></div>
       <div class="lbl">Adicionais <small>toque no + para incluir</small></div>
       <div id="miAdds"></div>
       <div class="lbl" style="margin-top:16px">Observações</div>
@@ -256,7 +269,7 @@ main,.nav,.ticker{position:relative;z-index:1}
 </div>
 
 <!-- Carrinho -->
-<div class="overlay" id="ovCart" onclick="if(event.target===this)closeCart()">
+<div class="overlay" id="ovCart" role="dialog" aria-modal="true" aria-label="Seu pedido" onclick="if(event.target===this)closeCart()">
   <div class="sheet">
     <div class="sh-head"><button class="x" onclick="closeCart()" aria-label="Fechar">✕</button><h3>Seu pedido</h3><p style="max-width:80%">Confira e finalize pelo WhatsApp</p></div>
     <div class="sh-body" id="cartBody"></div>
@@ -396,7 +409,7 @@ function openItem(id){
   if(im){mi.src=im.src;mi.style.display="";mi.style.transform=im.flip?"scaleX(-1)":""}else mi.style.display="none";
   $("#miAdds").innerHTML = ADICIONAIS.map(a=>`
     <div class="add" id="row-${a.id}"><div><div class="an">${esc(a.name)}</div><div class="ap">+ ${brl(a.price)}</div></div>
-    <div class="step"><button onclick="addQty('${a.id}',-1)" id="m-${a.id}" style="visibility:hidden">−</button><span id="q-${a.id}" style="visibility:hidden">0</span><button class="p" onclick="addQty('${a.id}',1)">+</button></div></div>`).join("");
+    <div class="step"><button aria-label="Remover ${esc(a.name)}" onclick="addQty('${a.id}',-1)" id="m-${a.id}" style="visibility:hidden">−</button><span id="q-${a.id}" style="visibility:hidden">0</span><button class="p" aria-label="Aumentar quantidade" onclick="addQty('${a.id}',1)">+</button></div></div>`).join("");
   refreshItem(); $("#ovItem").classList.add("open"); document.body.style.overflow="hidden";
 }
 function closeItem(){$("#ovItem").classList.remove("open"); if(!$("#ovCart").classList.contains("open"))document.body.style.overflow=""}
@@ -428,6 +441,7 @@ function updateBar(bump){
   if(bump){bar.classList.remove("bump");void bar.offsetWidth;bar.classList.add("bump")}
 }
 function openCart(){renderCart();$("#ovCart").classList.add("open");document.body.style.overflow="hidden"}
+addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("#ovCart").classList.contains("open"))closeCart();else if($("#ovItem").classList.contains("open"))closeItem()});
 function closeCart(){$("#ovCart").classList.remove("open");document.body.style.overflow=""}
 function cartQty(i,d){cart[i].qty+=d;if(cart[i].qty<=0)cart.splice(i,1);save();updateBar();renderCart()}
 function renderCart(){
@@ -439,7 +453,7 @@ function renderCart(){
     const ex=Object.entries(l.adds).map(([id,q])=>`${q>1?q+"× ":""}${esc(ADICIONAIS.find(a=>a.id===id).name)}`).join(", ");
     return `<div class="line"><div class="t"><b>${esc(it.name)}</b><span>${brl(lineTotal(l))}</span></div>
       ${ex?`<div class="ex">+ ${ex}</div>`:""}${l.note?`<div class="ex">📝 ${esc(l.note)}</div>`:""}
-      <div class="ctl"><div class="step"><button onclick="cartQty(${i},-1)">−</button><span>${l.qty}</span><button class="p" onclick="cartQty(${i},1)">+</button></div>
+      <div class="ctl"><div class="step"><button aria-label="Diminuir quantidade" onclick="cartQty(${i},-1)">−</button><span>${l.qty}</span><button class="p" aria-label="Aumentar quantidade" onclick="cartQty(${i},1)">+</button></div>
       <button class="rm" onclick="cartQty(${i},-99)">remover</button></div></div>`}).join("");
   const ent=info.tipo==="entrega";
   $("#cartBody").innerHTML=lines+`
@@ -475,7 +489,7 @@ function sendWA(){
   m+=`\n*Total dos itens:* ${brl(cartTotal())}\n`;
   if(info.tipo==="entrega") m+=`_(taxa de entrega a combinar)_\n`;
   m+=`*Pagamento:* ${info.pag}`;
-  if(info.pag==="Dinheiro"&&info.troco) m+=` — troco para ${info.troco}`;
+  if(info.pag==="Dinheiro"&&info.troco) m+=` — troco para R$ ${String(info.troco).replace(/^\s*R\$\s*/i,"").trim()}`;
   if(info.obs&&info.obs.trim()) m+=`\n*Obs.:* ${info.obs.trim()}`;
   window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(m)}`,"_blank");
 }
