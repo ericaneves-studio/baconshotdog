@@ -331,12 +331,31 @@ main,.nav,.ticker{position:relative;z-index:1}
    funciona (ex.: ["18:00","01:00"]). Deixe horario: null para esconder tudo isso.
    Exemplo: horario: {0:[["18:00","23:00"]],1:[],2:[["18:00","23:00"]],3:[["18:00","23:00"]],4:[["18:00","23:00"]],5:[["18:00","23:59"]],6:[["18:00","23:59"]]}
    bloquearForaDoHorario: true = impede enviar o pedido quando fechado; false = deixa enviar com aviso. */
-const CONFIG = { whatsapp: "5519989369750", nomeLoja: "Bacon's Hot Dog", instagram: "bacons_hotdog", horario: {0:[["19:00","23:59"]],1:[["19:00","23:59"]],2:[],3:[],4:[["19:00","23:59"]],5:[["19:00","23:59"]],6:[["19:00","23:59"]]}, bloquearForaDoHorario: false, freteAuto: false,   /* false = taxa confirmada pela loja; true = calcula por CEP e distância (faixas abaixo) */
-  freteMin: 3, freteMax: 4,
-  loja: {lat:-22.9652, lon:-47.0907},          /* ponto de partida: Rua Aparecida Leopoldina Faustino (precisão de rua) */
-  faixas: [{ate:1.5,taxa:3},{ate:3,taxa:4}],   /* distância estimada (km) até a loja -> taxa. VALORES DE TESTE: ajustar com o dono */
-  fatorRota: 1.3 };                            /* linha reta x 1,3 = distância aproximada pelas ruas */
-const freteTxt=()=>!CONFIG.freteAuto?"confirmada pela loja":"de R$ "+CONFIG.freteMin.toFixed(2).replace(".",",")+" a R$ "+CONFIG.freteMax.toFixed(2).replace(".",",");
+const CONFIG = { whatsapp: "5519989369750", nomeLoja: "Bacon's Hot Dog", instagram: "bacons_hotdog", horario: {0:[["19:00","23:59"]],1:[["19:00","23:59"]],2:[],3:[],4:[["19:00","23:59"]],5:[["19:00","23:59"]],6:[["19:00","23:59"]]}, bloquearForaDoHorario: false, freteAuto: true,   /* true = taxa pela região (CEP); false = sempre "confirmada pela loja" */
+  /* Regras em ordem: a primeira que combinar vale. Fora delas, a loja confirma pelo WhatsApp.
+     Formas: {cep:"13051143"} um CEP | {de:13051141,ate:13051172} faixa de CEPs | {bairro:"oziel"} trecho do nome do bairro */
+  regrasFrete: [
+    {cep:"13051143", taxa:4, nome:"Rua Manoel Militão de Melo"},
+    {cep:"13051028", taxa:5, nome:"Rua Orlindo Marçal Oliveira Valle"},
+    {cep:"13051063", taxa:6, nome:"Rua Profª Ruth Oliveira Silveira Belo"},
+    {cep:"13051565", taxa:6, nome:"Rua Mário Moreira de Araújo (Jd. Nossa Senhora de Lourdes)"},
+    {de:13051205, ate:13051215, taxa:3, nome:"Jardim Santa Cruz"},
+    {de:13051141, ate:13051172, taxa:3, nome:"Jardim São José"},
+    {de:13059252, ate:13059900, taxa:10, nome:"Swiss Park (região, vários bairros e condomínios)"},
+    {bairro:"oziel", taxa:7, nome:"Parque Oziel"}
+  ],
+  /* Endereço que NÃO está nas regras acima: estimativa pela distância até a loja (mostrada ao cliente como "estimada, confirmada pela loja"). */
+  loja: {lat:-22.9652, lon:-47.0907},   /* Rua Aparecida Leopoldina Faustino */
+  fatorRota: 1.3,                       /* linha reta x 1,3 = distância aproximada pelas ruas */
+  faixasDist: [{ate:0.7,min:3,max:3},{ate:2,min:4,max:4},{ate:4,min:5,max:6},{ate:6,min:7,max:7}]   /* acima da última: a loja confirma */
+  };                            /* linha reta x 1,3 = distância aproximada pelas ruas */
+const freteTxt=()=>"confirmada pela loja";
+const normT=t=>(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function taxaPorRegiao(cep,bairro){
+  const n=+cep,b=normT(bairro);
+  const r=CONFIG.regrasFrete.find(r=>r.cep?r.cep===cep:r.de?(n>=r.de&&n<=r.ate):r.bairro?b.includes(r.bairro):false);
+  return r?r.taxa:null;
+}
 const CAT_IMG = {
   burger:{src:"img/burger.webp",contain:true},
   trad:  {src:"img/dogtrad.webp"},
@@ -526,27 +545,29 @@ async function osm(q){
   const j=await r.json(),v=j[0]?{lat:+j[0].lat,lon:+j[0].lon}:null;frCache[q]=v;return v;
 }
 async function calcFrete(){
-  const my=++frSeq,cep=(info.cep||"").replace(/\D/g,""),num=(info.num||"").trim();
+  const my=++frSeq,cep=(info.cep||"").replace(/\D/g,"");
   if(cep.length!==8){FR={st:"",km:0,taxa:null,rua:"",bairro:"",cidade:""};updFrete();return}
   FR.st="busca";updFrete();
   try{
     const v=await (await fetch("https://viacep.com.br/ws/"+cep+"/json/")).json();
     if(my!==frSeq)return;
-    if(v.erro){FR={st:"erro",km:0,taxa:null,rua:"",bairro:"",cidade:""};updFrete();return}
-    FR.rua=v.logradouro||"";FR.bairro=v.bairro||"";FR.cidade=v.localidade||"";
-    if(!num){FR.st="cep";updFrete();return}
+    if(v.erro||!v.logradouro){FR={st:"erro",km:0,taxa:null,rua:"",bairro:"",cidade:""};updFrete();return}
+    FR.rua=v.logradouro;FR.bairro=v.bairro||"";FR.cidade=v.localidade||"";
+    const t=taxaPorRegiao(cep,v.bairro);
+    if(normT(v.localidade)!=="campinas"){FR.st="fora";FR.taxa=null;updFrete();return}
+    if(t!=null){FR.st="ok";FR.taxa=t;updFrete();return}
+    // fora da tabela: estimativa pela distância (OpenStreetMap)
     const tries=[`${v.logradouro}, ${v.bairro}, ${v.localidade}, ${v.uf}, Brasil`,`${v.logradouro}, ${v.localidade}, ${v.uf}, Brasil`];
     let pt=null;
     for(let i=0;i<tries.length&&!pt;i++){ if(i)await sleep(1100); pt=await osm(tries[i]); if(my!==frSeq)return }
-    if(!pt){FR.st="erro";updFrete();return}
-    const km=hav(CONFIG.loja,pt)*CONFIG.fatorRota;
+    if(!pt){FR.st="fora";FR.taxa=null;updFrete();return}
+    const km=hav(CONFIG.loja,pt)*CONFIG.fatorRota,f=CONFIG.faixasDist.find(x=>km<=x.ate);
     FR.km=km;
-    const f=CONFIG.faixas.find(x=>km<=x.ate);
-    if(!f||km>60){FR.st=km>60?"erro":"fora";FR.taxa=null}else{FR.st="ok";FR.taxa=f.taxa}
+    if(!f){FR.st="fora";FR.taxa=null}else{FR.st="est";FR.tmin=f.min;FR.tmax=f.max}
     updFrete();
-  }catch(e){ if(my===frSeq){FR.st="erro";updFrete()} }
+  }catch(e){ if(my===frSeq){FR={st:"erro",km:0,taxa:null,rua:"",bairro:"",cidade:""};updFrete()} }
 }
-function agendaFrete(){clearTimeout(frTimer);frTimer=setTimeout(calcFrete,800)}
+function agendaFrete(){clearTimeout(frTimer);frTimer=setTimeout(calcFrete,300)}
 const kmTxt=k=>(k<10?k.toFixed(1):Math.round(k)).toString().replace(".",",")+" km";
 function enderecoFinal(){
   if(FR.rua&&(info.num||"").trim()) return `${FR.rua}, ${info.num.trim()} - ${FR.bairro}, ${FR.cidade}, CEP ${info.cep}`+((info.comp||"").trim()?` (${info.comp.trim()})`:"");
@@ -554,13 +575,13 @@ function enderecoFinal(){
 }
 function freteBox(){
   if(!CONFIG.freteAuto)return `<div class="fnote"><span aria-hidden="true">🛵</span><div><b>Taxa de entrega confirmada pela loja.</b> Informe o endereço completo: conferimos a sua região e o valor da entrega pelo WhatsApp, antes de preparar o pedido.</div></div>`;
-  const g=`Taxa de entrega ${freteTxt()}, conforme o seu endereço.`;
+  const pend=`<div class="fnote"><span aria-hidden="true">🛵</span><div>`;
   if(FR.st==="busca")return `<div class="fnote wait"><span aria-hidden="true">🛵</span><div>Calculando a taxa de entrega…</div></div>`;
-  if(FR.st==="cep")return `<div class="fnote"><span aria-hidden="true">🛵</span><div>Informe o <b>número</b> para calcular a taxa de entrega.</div></div>`;
-  if(FR.st==="ok")return `<div class="fnote ok"><span aria-hidden="true">✔</span><div><b>Taxa de entrega: ${brl(FR.taxa)}</b> (cerca de ${kmTxt(FR.km)} da loja). Conferimos o endereço pelo WhatsApp antes de preparar o pedido.</div></div>`;
-  if(FR.st==="fora")return `<div class="fnote"><span aria-hidden="true">🛵</span><div>Seu endereço fica um pouco além da nossa área de entrega padrão (cerca de ${kmTxt(FR.km)}). Envie o pedido e confirmamos pelo WhatsApp se conseguimos entregar e qual o valor.</div></div>`;
-  if(FR.st==="erro")return `<div class="fnote"><span aria-hidden="true">🛵</span><div><b>${g}</b> Não conseguimos calcular agora: confirmamos o valor e se entregamos na sua região pelo WhatsApp, antes de preparar o pedido.</div></div>`;
-  return `<div class="fnote"><span aria-hidden="true">🛵</span><div><b>${g}</b> Informe o CEP e o número para ver o valor exato da entrega.</div></div>`;
+  if(FR.st==="ok")return `<div class="fnote ok"><span aria-hidden="true">✔</span><div><b>Taxa de entrega: ${brl(FR.taxa)}</b> para a sua região. Conferimos o endereço pelo WhatsApp antes de preparar o pedido.</div></div>`;
+  if(FR.st==="est"){const r=FR.tmin===FR.tmax?brl(FR.tmin):brl(FR.tmin)+" a "+brl(FR.tmax);return pend+`<b>Taxa de entrega estimada: ${r}</b> (cerca de ${kmTxt(FR.km)} da loja). A loja confirma o valor exato pelo WhatsApp, antes de preparar o pedido.</div></div>`}
+  if(FR.st==="fora")return pend+`<b>Taxa de entrega confirmada pela loja.</b> Ainda não temos o valor fixo da sua região: enviamos o valor pelo WhatsApp, antes de preparar o pedido.</div></div>`;
+  if(FR.st==="erro")return pend+`<b>Taxa de entrega confirmada pela loja.</b> Não encontramos esse CEP: informe o endereço completo abaixo e conferimos a sua região e o valor pelo WhatsApp.</div></div>`;
+  return pend+`<b>Taxa de entrega conforme a sua região.</b> Informe o CEP e o número para ver o valor da entrega.</div></div>`;
 }
 function addrArea(){
   const l=FR.rua?`<div class="addrline">📍 ${esc(FR.rua)}${FR.bairro?`, ${esc(FR.bairro)}`:""} · ${esc(FR.cidade)}</div>`:"";
@@ -574,8 +595,8 @@ function updFrete(){
 function bindForm(){
   const map={fNome:"nome",fEnd:"end",fTroco:"troco",fObs:"obs",fComp:"comp"};
   Object.keys(map).forEach(id=>{const el=$("#"+id);if(el)el.oninput=()=>{info[map[id]]=el.value;save()}});
-  const c=$("#fCep");if(c)c.oninput=()=>{const d=c.value.replace(/\D/g,"").slice(0,8);c.value=d.length>5?d.slice(0,5)+"-"+d.slice(5):d;info.cep=c.value;save();if(d.length===8){FR.st=(info.num||'').trim()?'busca':FR.st;++frSeq;FR.taxa=null;updFrete();agendaFrete()}else{clearTimeout(frTimer);++frSeq;FR={st:"",km:0,taxa:null,rua:"",bairro:"",cidade:""};updFrete()}};
-  const n=$("#fNum");if(n)n.oninput=()=>{info.num=n.value;save();if((info.cep||"").replace(/\D/g,"").length===8){FR.st=n.value.trim()?'busca':'cep';++frSeq;FR.taxa=null;updFrete();agendaFrete()}};
+  const c=$("#fCep");if(c)c.oninput=()=>{const d=c.value.replace(/\D/g,"").slice(0,8);c.value=d.length>5?d.slice(0,5)+"-"+d.slice(5):d;info.cep=c.value;save();if(d.length===8){FR.st='busca';++frSeq;FR.taxa=null;updFrete();agendaFrete()}else{clearTimeout(frTimer);++frSeq;FR={st:"",km:0,taxa:null,rua:"",bairro:"",cidade:""};updFrete()}};
+  const n=$("#fNum");if(n)n.oninput=()=>{info.num=n.value;save()};
 }
 function renderCart(){
   if(!cart.length){
@@ -603,14 +624,19 @@ function renderCart(){
   renderFoot();
 
   bindForm();
-  if(CONFIG.freteAuto&&ent&&FR.st===""&&(info.cep||"").replace(/\D/g,"").length===8&&(info.num||"").trim())calcFrete();
+  if(CONFIG.freteAuto&&ent&&FR.st===""&&(info.cep||"").replace(/\D/g,"").length===8)calcFrete();
 }
 function freteFoot(){
-  const man=!CONFIG.freteAuto||FR.st==='fora';
+  const man=!(CONFIG.freteAuto&&FR.st==='ok');
+  if(CONFIG.freteAuto&&FR.st==='est'){const r=FR.tmin===FR.tmax?brl(FR.tmin):brl(FR.tmin)+' a '+brl(FR.tmax),t=FR.tmin===FR.tmax?brl(cartTotal()+FR.tmin):brl(cartTotal()+FR.tmin)+' a '+brl(cartTotal()+FR.tmax);
+    return `<div class="tl"><span>Itens</span><b>${brl(cartTotal())}</b></div>
+    <div class="tl"><span>Taxa de entrega (estimada)</span><b>${r}</b></div>
+    <div class="totals est"><span>Total estimado</span><span>${t}</span></div>
+    <div style="font-size:12px;color:var(--muted);margin:-6px 0 12px">A loja confirma o valor exato da entrega pelo seu endereço.</div>`}
   if(FR.st==='ok')return `<div class="tl"><span>Itens</span><b>${brl(cartTotal())}</b></div>
     <div class="tl"><span>Taxa de entrega</span><b>${brl(FR.taxa)}</b></div>
     <div class="totals"><span>Total</span><span>${brl(cartTotal()+FR.taxa)}</span></div>
-    <div style="font-size:12px;color:var(--muted);margin:-8px 0 12px">Taxa calculada pela distância até o seu endereço.</div>`;
+    <div style="font-size:12px;color:var(--muted);margin:-8px 0 12px">Taxa de entrega da sua região.</div>`;
   return `<div class="tl"><span>Itens</span><b>${brl(cartTotal())}</b></div>
     <div class="tl"><span>Taxa de entrega</span><b>${man?'confirmada pela loja':freteTxt()}</b></div>
     <div class="totals est"><span>${man?'Total dos itens':'Total estimado'}</span><span>${man?brl(cartTotal())+' + entrega':brl(cartTotal()+CONFIG.freteMin)+' a '+brl(cartTotal()+CONFIG.freteMax)}</span></div>
@@ -641,7 +667,7 @@ function sendWA(){
     if(l.note) m+=`    📝 ${l.note}\n`;
   });
   m+=`\n*Total dos itens:* ${brl(cartTotal())}\n`;
-  if(info.tipo==="entrega") m+=!CONFIG.freteAuto?`*Taxa de entrega:* a confirmar pela loja\n`:FR.st==="ok"?`*Taxa de entrega:* ${brl(FR.taxa)} (cerca de ${kmTxt(FR.km)})\n*Total:* ${brl(cartTotal()+FR.taxa)}\n`:FR.st==="fora"?`*Taxa de entrega:* a confirmar (endereço a cerca de ${kmTxt(FR.km)} da loja)\n`:`*Taxa de entrega:* ${freteTxt()} (confirmar pelo endereço)\n*Total estimado:* ${brl(cartTotal()+CONFIG.freteMin)} a ${brl(cartTotal()+CONFIG.freteMax)}\n`;
+  if(info.tipo==="entrega") m+=CONFIG.freteAuto&&FR.st==="est"?`*Taxa de entrega (estimada pela distância):* ${FR.tmin===FR.tmax?brl(FR.tmin):brl(FR.tmin)+" a "+brl(FR.tmax)}, cerca de ${kmTxt(FR.km)} da loja (confirmar)\n`:CONFIG.freteAuto&&FR.st==="ok"?`*Taxa de entrega:* ${brl(FR.taxa)} (${FR.bairro})\n*Total:* ${brl(cartTotal()+FR.taxa)}\n`:`*Taxa de entrega:* a confirmar pela loja\n`;
   m+=`*Pagamento:* ${info.pag}`;
   if(info.pag==="Dinheiro"&&info.troco) m+=`, troco para R$ ${String(info.troco).replace(/^\s*R\$\s*/i,"").trim()}`;
   if(info.obs&&info.obs.trim()) m+=`\n*Obs.:* ${info.obs.trim()}`;
