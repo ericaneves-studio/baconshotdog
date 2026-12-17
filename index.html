@@ -210,6 +210,11 @@ textarea{resize:none;min-height:70px}
 .line .ex{font-size:12.5px;color:#bbb;margin-top:4px;line-height:1.5}
 .line .ctl{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
 .line .rm{font-size:12.5px;color:#ff6b61;text-decoration:underline}
+.fnote{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;padding:12px 14px;border-radius:12px;background:rgba(255,199,44,.08);border:1px solid rgba(255,199,44,.35);color:#f3e4b5;font-size:12.5px;line-height:1.5}
+.fnote b{color:#FFC72C}
+.tl{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--muted);margin:4px 0}
+.tl b{color:#fff;font-weight:600}
+.totals.est{font-size:17px}
 .totals{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--head);font-weight:800;font-size:22px;margin:12px 0}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg button{padding:12px;border-radius:12px;border:1.5px solid var(--line);font-weight:600;font-size:14px}
@@ -270,6 +275,7 @@ main,.nav,.ticker{position:relative;z-index:1}
   <p>Pedido enviado direto para o nosso WhatsApp 🔥</p>
   <div class="hours" id="hoursList"></div>
   <p class="addr" style="position:relative;z-index:2">📍 Rua Aparecida Leopoldina Faustino, 23 · CEP 13051-259 · Campinas, SP</p>
+  <p class="addr" style="position:relative;z-index:2;margin-top:8px">🛵 Entrega com taxa de <span id="freteInfo"></span>, conforme o endereço. Confirmamos a sua região pelo WhatsApp.</p>
   <a class="duv" href="https://wa.me/5519989369750?text=Ol%C3%A1%21%20Tenho%20uma%20d%C3%BAvida%20sobre%20o%20card%C3%A1pio." target="_blank" rel="noopener">💬 Dúvidas? Fale com a gente no WhatsApp</a>
   <div class="social" id="socialFoot" style="margin-top:18px"></div>
 </footer>
@@ -320,7 +326,8 @@ main,.nav,.ticker{position:relative;z-index:1}
    funciona (ex.: ["18:00","01:00"]). Deixe horario: null para esconder tudo isso.
    Exemplo: horario: {0:[["18:00","23:00"]],1:[],2:[["18:00","23:00"]],3:[["18:00","23:00"]],4:[["18:00","23:00"]],5:[["18:00","23:59"]],6:[["18:00","23:59"]]}
    bloquearForaDoHorario: true = impede enviar o pedido quando fechado; false = deixa enviar com aviso. */
-const CONFIG = { whatsapp: "5519989369750", nomeLoja: "Bacon's Hot Dog", instagram: "bacons_hotdog", horario: {0:[["19:00","23:59"]],1:[["19:00","23:59"]],2:[],3:[],4:[["19:00","23:59"]],5:[["19:00","23:59"]],6:[["19:00","23:59"]]}, bloquearForaDoHorario: false };
+const CONFIG = { whatsapp: "5519989369750", nomeLoja: "Bacon's Hot Dog", instagram: "bacons_hotdog", horario: {0:[["19:00","23:59"]],1:[["19:00","23:59"]],2:[],3:[],4:[["19:00","23:59"]],5:[["19:00","23:59"]],6:[["19:00","23:59"]]}, bloquearForaDoHorario: false, freteMin: 3, freteMax: 4 };
+const freteTxt=()=>"R$ "+CONFIG.freteMin.toFixed(2).replace(".",",")+" a R$ "+CONFIG.freteMax.toFixed(2).replace(".",",");
 const CAT_IMG = {
   burger:{src:"img/burger.webp",contain:true},
   trad:  {src:"img/dogtrad.webp"},
@@ -516,14 +523,18 @@ function renderCart(){
     <div class="lbl" style="margin-top:20px">Seus dados</div>
     <div class="field"><input type="text" id="fNome" placeholder="Seu nome" value="${esc(info.nome||"")}" autocomplete="name"></div>
     <div class="field seg"><button class="${ent?"on":""}" onclick="setTipo('entrega')">🛵 Entrega</button><button class="${ent?"":"on"}" onclick="setTipo('retirada')">🏃 Retirada</button></div>
-    ${ent?`<div class="field"><input type="text" id="fEnd" placeholder="Endereço, número, bairro e referência" value="${esc(info.end||"")}" autocomplete="street-address"></div>`:""}
+    ${ent?`<div class="field"><input type="text" id="fEnd" placeholder="Endereço completo: rua, número, bairro e referência" value="${esc(info.end||"")}" autocomplete="street-address"></div><div class="fnote"><span aria-hidden="true">🛵</span><div><b>Taxa de entrega: ${freteTxt()}</b>, de acordo com o seu endereço. Informe rua, número e bairro: confirmamos o valor e se entregamos na sua região pelo WhatsApp, antes de preparar o pedido.</div></div>`:""}
     <div class="field"><select id="fPag" onchange="info.pag=this.value;save();renderCart()">
       ${["Pix","Cartão de crédito","Cartão de débito","Dinheiro"].map(p=>`<option ${info.pag===p?"selected":""}>${p}</option>`).join("")}</select></div>
     ${info.pag==="Dinheiro"?`<div class="field"><input type="text" id="fTroco" placeholder="Troco para quanto?" value="${esc(info.troco||"")}"></div>`:""}
     <div class="field"><textarea id="fObs" placeholder="Observações gerais do pedido (opcional)">${esc(info.obs||"")}</textarea></div>`;
   const ss=storeStatus(),closed=ss&&!ss.open,block=closed&&CONFIG.bloquearForaDoHorario;
-  $("#cartFoot").innerHTML=(closed?`<div class="closed-note">${block?"Estamos fechados no momento e não estamos aceitando pedidos.":"Estamos fechados no momento. Você pode enviar o pedido e a gente responde assim que abrir."}${ss.next?` Abrimos ${ss.next}.`:""}</div>`:"")+`<div class="totals"><span>Total</span><span>${brl(cartTotal())}</span></div>
-    <div style="font-size:12px;color:var(--muted);margin:-8px 0 12px">${ent?"Taxa de entrega combinada pelo WhatsApp.":"Retirada no local."}</div>
+  $("#cartFoot").innerHTML=(closed?`<div class="closed-note">${block?"Estamos fechados no momento e não estamos aceitando pedidos.":"Estamos fechados no momento. Você pode enviar o pedido e a gente responde assim que abrir."}${ss.next?` Abrimos ${ss.next}.`:""}</div>`:"")+(ent?`<div class="tl"><span>Itens</span><b>${brl(cartTotal())}</b></div>
+    <div class="tl"><span>Taxa de entrega</span><b>${freteTxt()}</b></div>
+    <div class="totals est"><span>Total estimado</span><span>${brl(cartTotal()+CONFIG.freteMin)} a ${brl(cartTotal()+CONFIG.freteMax)}</span></div>
+    <div style="font-size:12px;color:var(--muted);margin:-6px 0 12px">O valor exato da entrega é confirmado pelo seu endereço.</div>`
+   :`<div class="totals"><span>Total</span><span>${brl(cartTotal())}</span></div>
+    <div style="font-size:12px;color:var(--muted);margin:-8px 0 12px">Retirada no local, sem taxa.</div>`)+`
     <button class="btn wa" onclick="sendWA()"${block?" disabled":""}><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 .9-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>Enviar pedido no WhatsApp</button>`;
   ["fNome","fEnd","fTroco","fObs"].forEach(id=>{const el=$("#"+id);if(el)el.oninput=()=>{info[{fNome:"nome",fEnd:"end",fTroco:"troco",fObs:"obs"}[id]]=el.value;save()}});
 }
@@ -543,7 +554,7 @@ function sendWA(){
     if(l.note) m+=`    📝 ${l.note}\n`;
   });
   m+=`\n*Total dos itens:* ${brl(cartTotal())}\n`;
-  if(info.tipo==="entrega") m+=`_(taxa de entrega a combinar)_\n`;
+  if(info.tipo==="entrega") m+=`*Taxa de entrega:* ${freteTxt()} (confirmar pelo endereço)\n*Total estimado:* ${brl(cartTotal()+CONFIG.freteMin)} a ${brl(cartTotal()+CONFIG.freteMax)}\n`;
   m+=`*Pagamento:* ${info.pag}`;
   if(info.pag==="Dinheiro"&&info.troco) m+=`, troco para R$ ${String(info.troco).replace(/^\s*R\$\s*/i,"").trim()}`;
   if(info.obs&&info.obs.trim()) m+=`\n*Obs.:* ${info.obs.trim()}`;
@@ -553,7 +564,7 @@ function sendWA(){
   showSent(wa);
 }
 function showSent(wa){
-  $("#cartBody").innerHTML=`<div class="empty"><b>💬</b><strong style="color:#fff;font-size:18px">Quase lá!</strong><br>Abrimos o WhatsApp com o seu pedido pronto.<br><span style="color:var(--gold)">É só tocar em <b style="display:inline;font-size:inherit">Enviar</b> lá.</span><br><span style="font-size:12.5px">Seu pedido só chega pra gente depois que você enviar a mensagem.</span></div>`;
+  $("#cartBody").innerHTML=`<div class="empty"><b>💬</b><strong style="color:#fff;font-size:18px">Quase lá!</strong><br>Abrimos o WhatsApp com o seu pedido pronto.<br><span style="color:var(--gold)">É só tocar em <b style="display:inline;font-size:inherit">Enviar</b> lá.</span><br><span style="font-size:12.5px">Seu pedido só chega pra gente depois que você enviar a mensagem.</span>${info.tipo==="entrega"?`<br><span style="font-size:12.5px">Vamos confirmar a taxa de entrega pelo seu endereço.</span>`:""}</div>`;
   $("#cartFoot").innerHTML=`<a class="btn wa" href="${esc(wa)}" target="_blank" rel="noopener" style="text-decoration:none"><span>Abrir o WhatsApp de novo</span></a>
     <button class="btn" style="margin-top:10px;background:var(--panel2);box-shadow:none;color:#fff;border:1px solid var(--line)" onclick="cart=[];save();updateBar();closeCart()"><span>Já enviei, fazer novo pedido</span></button>`;
 }
@@ -726,7 +737,7 @@ function igLink(){const v=(CONFIG.instagram||"").trim();if(!v)return"";
 /* ================================ INIT ================================ */
 renderMenu();updateBar();
 document.querySelectorAll("footer .fire-bg").forEach(FireTex);
-refreshStatus();$("#socialHero").innerHTML=igLink();$("#socialFoot").innerHTML=igLink();
+$("#freteInfo").textContent=freteTxt();refreshStatus();$("#socialHero").innerHTML=igLink();$("#socialFoot").innerHTML=igLink();
 if(!reduce){
   Sparks($("#sparksFoot"),{rate:9,power:.34,drag:.09,rise:40,turb:.38,life0:5,life1:5,wind:-4,base:30,sporadic:true});
   Sparks($("#embers"),{rate:3.2,power:.3,drag:.06,rise:50,turb:.28,life0:12,life1:10,wind:5,base:4,sporadic:true});
