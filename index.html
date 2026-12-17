@@ -42,17 +42,17 @@ input,select,textarea{font:inherit;color:inherit}
 img{display:block;max-width:100%}
 
 /* ============ HERO ============ */
-.hero{position:relative;min-height:100svh;overflow:hidden;isolation:isolate;display:flex;align-items:center;padding:48px 20px 64px}
+.hero{position:relative;min-height:100svh;overflow:hidden;isolation:isolate;display:flex;align-items:center;padding:28px 20px 48px}
 .hero::before{content:"";position:absolute;inset:0;z-index:-2;
   background:radial-gradient(ellipse 85% 42% at 50% 108%,rgba(255,80,10,.60),rgba(190,25,10,.30) 45%,transparent 72%),
              radial-gradient(ellipse 40% 34% at 50% 34%,rgba(255,110,0,.20),transparent 72%);animation:heat 4.5s ease-in-out infinite alternate}
 @keyframes heat{from{opacity:.8}to{opacity:1}}
 .hero-in{width:100%;max-width:760px;margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;z-index:3}
 .hero-txt{display:flex;flex-direction:column;align-items:center;padding-bottom:6px}
-.logo{width:min(400px,78vw);height:auto;filter:drop-shadow(0 0 26px rgba(255,90,0,.6)) drop-shadow(0 10px 18px rgba(0,0,0,.7));animation:glow 3s ease-in-out infinite alternate}
+.logo{width:min(290px,60vw);height:auto;filter:drop-shadow(0 0 26px rgba(255,90,0,.6)) drop-shadow(0 10px 18px rgba(0,0,0,.7));animation:glow 3s ease-in-out infinite alternate}
 @keyframes glow{to{filter:drop-shadow(0 0 46px rgba(255,140,0,.95)) drop-shadow(0 10px 18px rgba(0,0,0,.7))}}
-.eyebrow{margin-top:20px;font-family:var(--head);font-weight:600;font-size:12px;letter-spacing:.42em;text-transform:uppercase;color:var(--gold)}
-.hero h1{margin-top:10px;font-family:var(--serif);font-weight:800;font-size:clamp(24px,6.2vw,46px);line-height:1.08;text-transform:uppercase;color:#FFC72C;text-shadow:0 2px 0 rgba(120,50,0,.5),0 4px 24px rgba(0,0,0,.7)}
+.eyebrow{margin-top:12px;font-family:var(--head);font-weight:600;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+.hero h1{margin-top:8px;font-family:var(--serif);font-weight:800;font-size:clamp(20px,5.2vw,38px);line-height:1.08;text-transform:uppercase;color:#FFC72C;text-shadow:0 2px 0 rgba(120,50,0,.5),0 4px 24px rgba(0,0,0,.7)}
 .hero h1 em{display:block;font-family:var(--serif);font-weight:800;font-style:normal;text-transform:uppercase;font-size:1.3em;line-height:1.05;padding:.04em .14em .08em;
   color:#FFC72C;text-shadow:0 2px 0 rgba(120,50,0,.5),0 4px 24px rgba(0,0,0,.7)}
 .hero h1 em{font-size:1em}
@@ -60,13 +60,21 @@ img{display:block;max-width:100%}
 .hero h1 em .wab svg{width:62%;height:62%}
 @media(max-width:520px){.hero h1 em{font-size:1em;white-space:nowrap;padding:0}}
 .hero h1 em b{font-weight:inherit;color:#25D366;-webkit-text-fill-color:#25D366;text-shadow:0 2px 0 rgba(0,60,25,.6),0 4px 22px rgba(0,0,0,.7)}
-.hero p{margin-top:14px;color:#d6d0c8;max-width:430px;font-size:15px;line-height:1.6;text-shadow:0 2px 12px #000}
-.cta{margin-top:24px;display:inline-flex;align-items:center;gap:10px;padding:16px 32px;border-radius:999px;font-family:var(--head);font-weight:800;font-size:16px;text-transform:uppercase;letter-spacing:.12em;
+.mascot{position:absolute;left:50%;bottom:0;z-index:2;width:min(200px,54vw);pointer-events:none;transform-origin:50% 100%;animation:mbob 3.8s ease-in-out infinite}
+.mascot img{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6))}
+.mascot .bub{position:absolute;left:52%;top:-10%;white-space:nowrap;padding:8px 14px;border-radius:16px 16px 16px 4px;background:#fff;color:#1a0900;font:700 13px var(--head);box-shadow:0 8px 22px rgba(0,0,0,.45);opacity:0;transform:scale(.8);transform-origin:0 100%;animation:mbub 9s ease-in-out infinite 2s}
+@keyframes mbob{0%,100%{transform:translate(-50%,24%) rotate(-1.2deg)}50%{transform:translate(-50%,17%) rotate(1.2deg)}}
+@keyframes mbub{0%,6%{opacity:0;transform:scale(.8)}12%,48%{opacity:1;transform:scale(1)}56%,100%{opacity:0;transform:scale(.8)}}
+.hero{padding-bottom:185px}
+@media(min-width:1100px){.mascot{left:auto;right:7%;width:300px;animation-name:mbobd}.mascot .bub{left:55%;top:-6%;font-size:15px}.hero{padding-bottom:64px}
+@keyframes mbobd{0%,100%{transform:translateY(22%) rotate(-1.2deg)}50%{transform:translateY(15%) rotate(1.2deg)}}}
+.hero p{margin-top:10px;color:#d6d0c8;max-width:400px;font-size:14px;line-height:1.5;text-shadow:0 2px 12px #000}
+.cta{margin-top:16px;display:inline-flex;align-items:center;gap:10px;padding:13px 28px;border-radius:999px;font-family:var(--head);font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.12em;
   background:linear-gradient(180deg,#ffb52e,var(--orange2));color:#1a0900;box-shadow:0 10px 34px rgba(255,106,0,.55),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .15s,box-shadow .2s}
 .cta:hover{transform:translateY(-2px);box-shadow:0 14px 44px rgba(255,106,0,.75),inset 0 1px 0 rgba(255,255,255,.5)}
 .cta:active{transform:scale(.97)}
-.social{margin-top:14px;display:flex;gap:10px;justify-content:center;position:relative;z-index:2}
-.status{margin-top:16px;display:none;align-items:center;gap:9px;padding:9px 18px;border-radius:999px;font-family:var(--head);font-weight:700;font-size:13.5px;letter-spacing:.04em;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(6px);position:relative;z-index:2}
+.social{margin-top:10px;display:flex;gap:10px;justify-content:center;position:relative;z-index:2}
+.status{margin-top:12px;display:none;align-items:center;gap:9px;padding:9px 18px;border-radius:999px;font-family:var(--head);font-weight:700;font-size:13.5px;letter-spacing:.04em;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(6px);position:relative;z-index:2}
 .status.on{display:inline-flex}
 .status i{width:9px;height:9px;border-radius:50%;background:#2ee66b;box-shadow:0 0 10px #2ee66b;animation:pulse 1.8s ease-in-out infinite}
 .status.off i{background:#ff4b3e;box-shadow:0 0 10px #ff4b3e;animation:none}
@@ -243,6 +251,7 @@ main,.nav,.ticker{position:relative;z-index:1}
       <div class="social" id="socialHero"></div>
     </div>
   </div>
+  <div class="mascot" aria-hidden="true"><span class="bub">Bora pedir? 🔥</span><img src="img/mascote-v1.webp" alt="" width="640" height="739"></div>
 </header>
 
 <div class="ticker" aria-hidden="true"><div>
