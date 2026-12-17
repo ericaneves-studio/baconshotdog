@@ -473,7 +473,7 @@ const sal = (n,pao) => pao?"Pão, 1 salsicha Perdigão":(n>1?n+" salsichas Perdi
 // Hambúrguer artesanal + ingredientes
 const hamb = extras => L(["hambúrguer artesanal",...extras]).replace(/^h/,"H");
 // Tradicional: vinagrete, milho verde, ervilha, [recheio], purê e batata palha
-const trad = (n,pao,extra) => sal(n,pao)+", "+L(["vinagrete","milho verde","ervilha",...(extra?[extra]:[]),BATATA,"batata palha"]);
+const trad = (n,pao,extra) => sal(n,false)+", "+L(["vinagrete","milho verde","ervilha",...(extra?[extra]:[]),BATATA,"batata palha"]);
 // Especial: base + cobertura
 const esp = (n,pao,extras) => sal(n,pao)+", "+L(["milho verde",BATATA,"batata palha","bacon","queijo ralado","maionese especial",...extras]);
 // Prensado
@@ -489,12 +489,12 @@ const CATS = [
     ["X-Bacon Especial",52,hamb(["queijo","alface","tomate","milho","bacon","cream cheese"])]
   ]},
   {id:"trad", title:["Hot Dog","Tradicional no Pão"], sub:"Servido no pão, 1 salsicha", items:[
-    ["Tradicional (pão)",22,trad(1,true)],
-    ["Trad. Hambúrguer (pão)",28,trad(1,true,"hambúrguer")],
-    ["Trad. Frango (pão)",28,trad(1,true,"frango desfiado")],
-    ["Trad. Calabresa (pão)",28,trad(1,true,"calabresa")],
-    ["Trad. Bacon (pão)",37,trad(1,true,"bacon")],
-    ["Trad. Frango Catupiry (pão)",37,trad(1,true,"frango desfiado, catupiry original")]
+    ["Dog Tradicional",22,trad(1,true)],
+    ["Dog Tradicional Hambúrguer",28,trad(1,true,"hambúrguer")],
+    ["Dog Tradicional Frango",28,trad(1,true,"frango desfiado")],
+    ["Dog Tradicional Calabresa",28,trad(1,true,"calabresa")],
+    ["Dog Tradicional Bacon",37,trad(1,true,"bacon")],
+    ["Dog Tradicional Frango Catupiry",37,trad(1,true,"frango desfiado, catupiry original")]
   ]},
   {id:"tband", title:["Hot Dog","Tradicional na Bandeja"], sub:"Servido na bandeja, 2 salsichas", items:[
     ["Tradicional (bandeja)",32,trad(2,false)],
