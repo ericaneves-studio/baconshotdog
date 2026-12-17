@@ -92,8 +92,8 @@ img{display:block;max-width:100%}
 .ig svg{width:20px;height:20px}
 .fire-bg{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .fire-bg img{position:absolute;left:0;bottom:0;width:100%;height:auto;max-width:none;mix-blend-mode:screen;transform-origin:50% 100%;will-change:transform,filter}
-.fire-bg .f1{animation:lick1 5.6s ease-in-out infinite alternate,flick 2.9s linear infinite}
-.fire-bg .f2{transform:scaleX(-1);opacity:.75;animation:lick2 7.7s ease-in-out infinite alternate,flick 3.7s linear infinite}
+.fire-bg .f1{animation:none}
+.fire-bg .f2{transform:scaleX(-1);opacity:.75;animation:none}
 @keyframes lick1{0%{transform:scale(1,1) skewX(0deg)}35%{transform:scale(1.015,1.06) skewX(.7deg)}70%{transform:scale(1.01,1.025) skewX(-.6deg)}100%{transform:scale(1.02,1.08) skewX(.3deg)}}
 @keyframes lick2{0%{transform:scaleX(-1) scale(1.01,1.03) skewX(-.4deg)}40%{transform:scaleX(-1) scale(1.02,1.08) skewX(.6deg)}100%{transform:scaleX(-1) scale(1,1.02) skewX(-.7deg)}}
 @keyframes flick{0%{filter:brightness(1)}9%{filter:brightness(.82)}18%{filter:brightness(1.12)}31%{filter:brightness(.9)}44%{filter:brightness(1.18)}58%{filter:brightness(.86)}71%{filter:brightness(1.1)}86%{filter:brightness(.94)}100%{filter:brightness(1)}}
@@ -106,7 +106,7 @@ img{display:block;max-width:100%}
 
 /* ============ NAV ============ */
 .nav{position:sticky;top:0;z-index:30;background:rgba(7,7,7,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.nav-in{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none;max-width:1100px;margin:auto}
+.nav-in{position:relative;scroll-padding:0 16px;display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none;max-width:1100px;margin:auto}
 .nav-in::-webkit-scrollbar{display:none}
 .chip{flex:none;padding:9px 17px;border-radius:999px;border:1px solid #333;font-family:var(--head);font-weight:600;font-size:13.5px;letter-spacing:.03em;color:#d8d3cc;white-space:nowrap;transition:.2s}
 .chip.on{background:linear-gradient(180deg,#ffb52e,var(--orange2));color:#1a0900;border-color:transparent;box-shadow:0 4px 18px rgba(255,106,0,.45)}
@@ -130,7 +130,8 @@ section.cat{padding-top:44px}
 .ups button{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px 14px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font:600 13px var(--body,inherit);cursor:pointer;text-align:left}
 .ups button b{color:var(--gold);font-family:var(--head);font-size:13px}
 .ups button:active{transform:scale(.97)}
-.banner .txt{position:relative;z-index:1;max-width:60%}
+.banner .txt{position:relative;z-index:2;max-width:64%;text-shadow:0 2px 14px rgba(0,0,0,.85)}
+@media(max-width:520px){.banner{padding:24px 18px}.banner .txt{max-width:none}.banner h2 b{font-size:clamp(22px,7.4vw,40px);filter:drop-shadow(0 2px 8px rgba(0,0,0,.9))}.banner .pic{width:66%;opacity:.5;filter:saturate(1.1) brightness(.8)}.banner .pic.contain{opacity:.85}.banner .sub{max-width:62%}}
 .num{font-family:var(--head);font-weight:700;font-size:12px;letter-spacing:.4em;color:var(--orange);text-transform:uppercase}
 .banner h2{margin-top:8px;font-family:var(--head);font-weight:700;font-size:clamp(15px,3.6vw,20px);letter-spacing:.22em;text-transform:uppercase;color:#fff}
 .banner h2 b{display:block;margin-top:2px;font-family:var(--serif);font-style:normal;font-weight:800;font-size:clamp(34px,10.5vw,66px);line-height:1;letter-spacing:.01em;text-transform:uppercase;padding:.04em .14em .1em 0;
@@ -422,11 +423,14 @@ function renderMenu(){
           <div class="bot"><div class="price"><small>R$</small>${it.price.toFixed(2).replace(".",",")}</div><span class="pill">${it.drink?"Adicionar":"Pedir"} <i>+</i></span></div>
         </button>`).join("")}</div>
     </section>`}).join("");
-  document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>document.getElementById("cat-"+b.dataset.c).scrollIntoView());
+  document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{lock=Date.now()+900;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));centerChip(b);document.getElementById("cat-"+b.dataset.c).scrollIntoView()});
+  let lock=0;
+  const centerChip=c=>{const n=document.getElementById("chips");if(c&&n)n.scrollTo({left:c.offsetLeft-(n.clientWidth-c.offsetWidth)/2,behavior:"smooth"})};
   const io = new IntersectionObserver(es=>{
     es.forEach(e=>{ if(e.isIntersecting){
+      if(Date.now()<lock)return;
       document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x.dataset.c===e.target.id.slice(4)));
-      const on=document.querySelector(".chip.on"); on&&on.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});
+      centerChip(document.querySelector(".chip.on"));
     }});
   },{rootMargin:"-30% 0px -60% 0px"});
   document.querySelectorAll("section.cat").forEach(s=>io.observe(s));
@@ -649,7 +653,8 @@ function FireTex(box){
     function size(){const r=box.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.5);cv.width=Math.max(2,r.width*d|0);cv.height=Math.max(2,r.height*d|0);gl.viewport(0,0,cv.width,cv.height)}
     function draw(t){gl.uniform2f(U("R"),cv.width,cv.height);gl.uniform1f(U("T"),t);gl.uniform1f(U("A"),A);gl.drawArrays(gl.TRIANGLES,0,3)}
     size();
-    if(reduce){draw(2.4);addEventListener("resize",()=>{size();draw(2.4)});return}
+    /* fogo parado (pedido do cliente): desenha um quadro só; as faíscas é que se mexem */
+    if(true){draw(2.4);addEventListener("resize",()=>{size();draw(2.4)});return}
     addEventListener("resize",size);
     let run=false;function frame(t){if(!run)return;requestAnimationFrame(frame);draw(t/1000)}
     new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!run){run=true;requestAnimationFrame(frame)}else if(!v)run=false}).observe(box);
