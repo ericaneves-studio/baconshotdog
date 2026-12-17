@@ -181,7 +181,7 @@ textarea{resize:none;min-height:70px}
 .empty b{display:block;font-size:40px;margin-bottom:8px}
 
 /* ============ FOOTER ============ */
-footer{position:relative;margin-top:70px;padding:70px 20px 90px;text-align:center;overflow:hidden;isolation:isolate;color:#c9c3bb;font-size:13px}
+footer{position:relative;margin-top:70px;padding:50px 20px 76px;text-align:center;overflow:hidden;isolation:isolate;color:#c9c3bb;font-size:13px}
 footer .fire-bg{z-index:-1}
 .fire-bg.gl img{display:none}
 .fire-gl{position:absolute;left:0;bottom:0;width:100%;height:100%;mix-blend-mode:screen}
@@ -537,7 +537,7 @@ float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*noise(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
 void main(){
   vec2 uv=gl_FragCoord.xy/R;
-  float k=(R.y/R.x)/A*1.55;                              // >1 = chamas mais baixas
+  float k=(R.y/R.x)/A*1.95;                              // >1 = chamas mais baixas
   float up=smoothstep(.0,.8,uv.y);
   // camada 1: chamas subindo (ruído que escorre para cima)
   float n1=fbm(vec2(uv.x*5.,uv.y*2.6-T*1.6));
@@ -560,6 +560,7 @@ void main(){
   c+=vec3(.35,.12,.02)*hot*(.6+.6*noise(vec2(T*5.,uv.x*6.)));
   // aquecimento do ar: fundo acende e apaga levemente
   c+=vec3(.10,.025,0.)*(1.-uv.y)*(.5+.5*noise(vec2(T*1.5,uv.x*2.)));
+  c*=1.-smoothstep(.5,.92,uv.y);                         // pontas das chamas se desfazem no alto
   gl_FragColor=vec4(c,1.);
 }`;
 function FireTex(box){
