@@ -331,11 +331,12 @@ main,.nav,.ticker{position:relative;z-index:1}
    funciona (ex.: ["18:00","01:00"]). Deixe horario: null para esconder tudo isso.
    Exemplo: horario: {0:[["18:00","23:00"]],1:[],2:[["18:00","23:00"]],3:[["18:00","23:00"]],4:[["18:00","23:00"]],5:[["18:00","23:59"]],6:[["18:00","23:59"]]}
    bloquearForaDoHorario: true = impede enviar o pedido quando fechado; false = deixa enviar com aviso. */
-const CONFIG = { whatsapp: "5519989369750", nomeLoja: "Bacon's Hot Dog", instagram: "bacons_hotdog", horario: {0:[["19:00","23:59"]],1:[["19:00","23:59"]],2:[],3:[],4:[["19:00","23:59"]],5:[["19:00","23:59"]],6:[["19:00","23:59"]]}, bloquearForaDoHorario: false, freteMin: 3, freteMax: 4,
+const CONFIG = { whatsapp: "5519989369750", nomeLoja: "Bacon's Hot Dog", instagram: "bacons_hotdog", horario: {0:[["19:00","23:59"]],1:[["19:00","23:59"]],2:[],3:[],4:[["19:00","23:59"]],5:[["19:00","23:59"]],6:[["19:00","23:59"]]}, bloquearForaDoHorario: false, freteAuto: false,   /* false = taxa confirmada pela loja; true = calcula por CEP e distância (faixas abaixo) */
+  freteMin: 3, freteMax: 4,
   loja: {lat:-22.9652, lon:-47.0907},          /* ponto de partida: Rua Aparecida Leopoldina Faustino (precisão de rua) */
   faixas: [{ate:1.5,taxa:3},{ate:3,taxa:4}],   /* distância estimada (km) até a loja -> taxa. VALORES DE TESTE: ajustar com o dono */
   fatorRota: 1.3 };                            /* linha reta x 1,3 = distância aproximada pelas ruas */
-const freteTxt=()=>"de R$ "+CONFIG.freteMin.toFixed(2).replace(".",",")+" a R$ "+CONFIG.freteMax.toFixed(2).replace(".",",");
+const freteTxt=()=>!CONFIG.freteAuto?"confirmada pela loja":"de R$ "+CONFIG.freteMin.toFixed(2).replace(".",",")+" a R$ "+CONFIG.freteMax.toFixed(2).replace(".",",");
 const CAT_IMG = {
   burger:{src:"img/burger.webp",contain:true},
   trad:  {src:"img/dogtrad.webp"},
@@ -552,6 +553,7 @@ function enderecoFinal(){
   return (info.end||"").trim();
 }
 function freteBox(){
+  if(!CONFIG.freteAuto)return `<div class="fnote"><span aria-hidden="true">🛵</span><div><b>Taxa de entrega confirmada pela loja.</b> Informe o endereço completo: conferimos a sua região e o valor da entrega pelo WhatsApp, antes de preparar o pedido.</div></div>`;
   const g=`Taxa de entrega ${freteTxt()}, conforme o seu endereço.`;
   if(FR.st==="busca")return `<div class="fnote wait"><span aria-hidden="true">🛵</span><div>Calculando a taxa de entrega…</div></div>`;
   if(FR.st==="cep")return `<div class="fnote"><span aria-hidden="true">🛵</span><div>Informe o <b>número</b> para calcular a taxa de entrega.</div></div>`;
@@ -593,7 +595,7 @@ function renderCart(){
     <div class="lbl" style="margin-top:20px">Seus dados</div>
     <div class="field"><input type="text" id="fNome" placeholder="Seu nome" value="${esc(info.nome||"")}" autocomplete="name"></div>
     <div class="field seg"><button class="${ent?"on":""}" onclick="setTipo('entrega')">🛵 Entrega</button><button class="${ent?"":"on"}" onclick="setTipo('retirada')">🏃 Retirada</button></div>
-    ${ent?`<div class="field two"><input type="text" id="fCep" inputmode="numeric" maxlength="9" placeholder="CEP" value="${esc(info.cep||"")}" autocomplete="postal-code"><input type="text" id="fNum" placeholder="Número" value="${esc(info.num||"")}" autocomplete="off"></div><div id="fAddr">${addrArea()}</div><div class="field"><input type="text" id="fComp" placeholder="Complemento ou ponto de referência (opcional)" value="${esc(info.comp||"")}"></div><div id="freteBox">${freteBox()}</div>`:""}
+    ${ent?(CONFIG.freteAuto?`<div class="field two"><input type="text" id="fCep" inputmode="numeric" maxlength="9" placeholder="CEP" value="${esc(info.cep||"")}" autocomplete="postal-code"><input type="text" id="fNum" placeholder="Número" value="${esc(info.num||"")}" autocomplete="off"></div><div id="fAddr">${addrArea()}</div><div class="field"><input type="text" id="fComp" placeholder="Complemento ou ponto de referência (opcional)" value="${esc(info.comp||"")}"></div>`:`<div class="field"><input type="text" id="fEnd" placeholder="Endereço completo: rua, número, bairro e referência" value="${esc(info.end||"")}" autocomplete="street-address"></div>`)+`<div id="freteBox">${freteBox()}</div>`:""}
     <div class="field"><select id="fPag" onchange="info.pag=this.value;save();renderCart()">
       ${["Pix","Cartão de crédito","Cartão de débito","Dinheiro"].map(p=>`<option ${info.pag===p?"selected":""}>${p}</option>`).join("")}</select></div>
     ${info.pag==="Dinheiro"?`<div class="field"><input type="text" id="fTroco" placeholder="Troco para quanto?" value="${esc(info.troco||"")}"></div>`:""}
@@ -601,17 +603,18 @@ function renderCart(){
   renderFoot();
 
   bindForm();
-  if(ent&&FR.st===""&&(info.cep||"").replace(/\D/g,"").length===8&&(info.num||"").trim())calcFrete();
+  if(CONFIG.freteAuto&&ent&&FR.st===""&&(info.cep||"").replace(/\D/g,"").length===8&&(info.num||"").trim())calcFrete();
 }
 function freteFoot(){
+  const man=!CONFIG.freteAuto||FR.st==='fora';
   if(FR.st==='ok')return `<div class="tl"><span>Itens</span><b>${brl(cartTotal())}</b></div>
     <div class="tl"><span>Taxa de entrega</span><b>${brl(FR.taxa)}</b></div>
     <div class="totals"><span>Total</span><span>${brl(cartTotal()+FR.taxa)}</span></div>
     <div style="font-size:12px;color:var(--muted);margin:-8px 0 12px">Taxa calculada pela distância até o seu endereço.</div>`;
   return `<div class="tl"><span>Itens</span><b>${brl(cartTotal())}</b></div>
-    <div class="tl"><span>Taxa de entrega</span><b>${FR.st==='fora'?'a confirmar':freteTxt()}</b></div>
-    <div class="totals est"><span>${FR.st==='fora'?'Total dos itens':'Total estimado'}</span><span>${FR.st==='fora'?brl(cartTotal())+' + entrega':brl(cartTotal()+CONFIG.freteMin)+' a '+brl(cartTotal()+CONFIG.freteMax)}</span></div>
-    <div style="font-size:12px;color:var(--muted);margin:-6px 0 12px">O valor exato da entrega é confirmado pelo seu endereço.</div>`;
+    <div class="tl"><span>Taxa de entrega</span><b>${man?'confirmada pela loja':freteTxt()}</b></div>
+    <div class="totals est"><span>${man?'Total dos itens':'Total estimado'}</span><span>${man?brl(cartTotal())+' + entrega':brl(cartTotal()+CONFIG.freteMin)+' a '+brl(cartTotal()+CONFIG.freteMax)}</span></div>
+    <div style="font-size:12px;color:var(--muted);margin:-6px 0 12px">${man?'A taxa de entrega é somada depois que a loja confirmar o seu endereço.':'O valor exato da entrega é confirmado pelo seu endereço.'}</div>`;
 }
 function renderFoot(){
   const ent=info.tipo==="entrega";
@@ -624,7 +627,7 @@ function renderFoot(){
 function setTipo(t){info.tipo=t;save();renderCart()}
 
 function sendWA(){
-  if(info.tipo==="entrega"&&FR.st==="busca"){toast("Calculando a taxa de entrega, só um instante");return}
+  if(CONFIG.freteAuto&&info.tipo==="entrega"&&FR.st==="busca"){toast("Calculando a taxa de entrega, só um instante");return}
   if(!info.nome||!info.nome.trim()){toast("Informe seu nome 🙂");$("#fNome")&&$("#fNome").focus();return}
   if(info.tipo==="entrega"&&!enderecoFinal()){toast(FR.st==="cep"?"Informe o número do endereço":"Informe o CEP e o número do endereço");($("#fNum")||$("#fEnd"))&&($("#fNum")||$("#fEnd")).focus();return}
   const ss=storeStatus();
@@ -638,7 +641,7 @@ function sendWA(){
     if(l.note) m+=`    📝 ${l.note}\n`;
   });
   m+=`\n*Total dos itens:* ${brl(cartTotal())}\n`;
-  if(info.tipo==="entrega") m+=FR.st==="ok"?`*Taxa de entrega:* ${brl(FR.taxa)} (cerca de ${kmTxt(FR.km)})\n*Total:* ${brl(cartTotal()+FR.taxa)}\n`:FR.st==="fora"?`*Taxa de entrega:* a confirmar (endereço a cerca de ${kmTxt(FR.km)} da loja)\n`:`*Taxa de entrega:* ${freteTxt()} (confirmar pelo endereço)\n*Total estimado:* ${brl(cartTotal()+CONFIG.freteMin)} a ${brl(cartTotal()+CONFIG.freteMax)}\n`;
+  if(info.tipo==="entrega") m+=!CONFIG.freteAuto?`*Taxa de entrega:* a confirmar pela loja\n`:FR.st==="ok"?`*Taxa de entrega:* ${brl(FR.taxa)} (cerca de ${kmTxt(FR.km)})\n*Total:* ${brl(cartTotal()+FR.taxa)}\n`:FR.st==="fora"?`*Taxa de entrega:* a confirmar (endereço a cerca de ${kmTxt(FR.km)} da loja)\n`:`*Taxa de entrega:* ${freteTxt()} (confirmar pelo endereço)\n*Total estimado:* ${brl(cartTotal()+CONFIG.freteMin)} a ${brl(cartTotal()+CONFIG.freteMax)}\n`;
   m+=`*Pagamento:* ${info.pag}`;
   if(info.pag==="Dinheiro"&&info.troco) m+=`, troco para R$ ${String(info.troco).replace(/^\s*R\$\s*/i,"").trim()}`;
   if(info.obs&&info.obs.trim()) m+=`\n*Obs.:* ${info.obs.trim()}`;
