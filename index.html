@@ -275,7 +275,7 @@ main,.nav,.ticker{position:relative;z-index:1}
   <p>Pedido enviado direto para o nosso WhatsApp 🔥</p>
   <div class="hours" id="hoursList"></div>
   <p class="addr" style="position:relative;z-index:2">📍 Rua Aparecida Leopoldina Faustino, 23 · CEP 13051-259 · Campinas, SP</p>
-  <p class="addr" style="position:relative;z-index:2;margin-top:8px">🛵 Entrega com taxa de <span id="freteInfo"></span>, conforme o endereço. Confirmamos a sua região pelo WhatsApp.</p>
+  <p class="addr" style="position:relative;z-index:2;margin-top:8px">🛵 Entrega com taxa <span id="freteInfo"></span>, conforme o endereço. Confirmamos a sua região pelo WhatsApp.</p>
   <a class="duv" href="https://wa.me/5519989369750?text=Ol%C3%A1%21%20Tenho%20uma%20d%C3%BAvida%20sobre%20o%20card%C3%A1pio." target="_blank" rel="noopener">💬 Dúvidas? Fale com a gente no WhatsApp</a>
   <div class="social" id="socialFoot" style="margin-top:18px"></div>
 </footer>
@@ -326,8 +326,8 @@ main,.nav,.ticker{position:relative;z-index:1}
    funciona (ex.: ["18:00","01:00"]). Deixe horario: null para esconder tudo isso.
    Exemplo: horario: {0:[["18:00","23:00"]],1:[],2:[["18:00","23:00"]],3:[["18:00","23:00"]],4:[["18:00","23:00"]],5:[["18:00","23:59"]],6:[["18:00","23:59"]]}
    bloquearForaDoHorario: true = impede enviar o pedido quando fechado; false = deixa enviar com aviso. */
-const CONFIG = { whatsapp: "5519989369750", nomeLoja: "Bacon's Hot Dog", instagram: "bacons_hotdog", horario: {0:[["19:00","23:59"]],1:[["19:00","23:59"]],2:[],3:[],4:[["19:00","23:59"]],5:[["19:00","23:59"]],6:[["19:00","23:59"]]}, bloquearForaDoHorario: false, freteMin: 3, freteMax: 4 };
-const freteTxt=()=>"R$ "+CONFIG.freteMin.toFixed(2).replace(".",",")+" a R$ "+CONFIG.freteMax.toFixed(2).replace(".",",");
+const CONFIG = { whatsapp: "5519989369750", nomeLoja: "Bacon's Hot Dog", instagram: "bacons_hotdog", horario: {0:[["19:00","23:59"]],1:[["19:00","23:59"]],2:[],3:[],4:[["19:00","23:59"]],5:[["19:00","23:59"]],6:[["19:00","23:59"]]}, bloquearForaDoHorario: false, freteMin: 3 };
+const freteTxt=()=>"a partir de R$ "+CONFIG.freteMin.toFixed(2).replace(".",",");
 const CAT_IMG = {
   burger:{src:"img/burger.webp",contain:true},
   trad:  {src:"img/dogtrad.webp"},
@@ -523,7 +523,7 @@ function renderCart(){
     <div class="lbl" style="margin-top:20px">Seus dados</div>
     <div class="field"><input type="text" id="fNome" placeholder="Seu nome" value="${esc(info.nome||"")}" autocomplete="name"></div>
     <div class="field seg"><button class="${ent?"on":""}" onclick="setTipo('entrega')">🛵 Entrega</button><button class="${ent?"":"on"}" onclick="setTipo('retirada')">🏃 Retirada</button></div>
-    ${ent?`<div class="field"><input type="text" id="fEnd" placeholder="Endereço completo: rua, número, bairro e referência" value="${esc(info.end||"")}" autocomplete="street-address"></div><div class="fnote"><span aria-hidden="true">🛵</span><div><b>Taxa de entrega: ${freteTxt()}</b>, de acordo com o seu endereço. Informe rua, número e bairro: confirmamos o valor e se entregamos na sua região pelo WhatsApp, antes de preparar o pedido.</div></div>`:""}
+    ${ent?`<div class="field"><input type="text" id="fEnd" placeholder="Endereço completo: rua, número, bairro e referência" value="${esc(info.end||"")}" autocomplete="street-address"></div><div class="fnote"><span aria-hidden="true">🛵</span><div><b>Taxa de entrega ${freteTxt()}</b>, conforme o seu endereço. Informe rua, número e bairro: confirmamos o valor e se entregamos na sua região pelo WhatsApp, antes de preparar o pedido.</div></div>`:""}
     <div class="field"><select id="fPag" onchange="info.pag=this.value;save();renderCart()">
       ${["Pix","Cartão de crédito","Cartão de débito","Dinheiro"].map(p=>`<option ${info.pag===p?"selected":""}>${p}</option>`).join("")}</select></div>
     ${info.pag==="Dinheiro"?`<div class="field"><input type="text" id="fTroco" placeholder="Troco para quanto?" value="${esc(info.troco||"")}"></div>`:""}
@@ -531,7 +531,7 @@ function renderCart(){
   const ss=storeStatus(),closed=ss&&!ss.open,block=closed&&CONFIG.bloquearForaDoHorario;
   $("#cartFoot").innerHTML=(closed?`<div class="closed-note">${block?"Estamos fechados no momento e não estamos aceitando pedidos.":"Estamos fechados no momento. Você pode enviar o pedido e a gente responde assim que abrir."}${ss.next?` Abrimos ${ss.next}.`:""}</div>`:"")+(ent?`<div class="tl"><span>Itens</span><b>${brl(cartTotal())}</b></div>
     <div class="tl"><span>Taxa de entrega</span><b>${freteTxt()}</b></div>
-    <div class="totals est"><span>Total estimado</span><span>${brl(cartTotal()+CONFIG.freteMin)} a ${brl(cartTotal()+CONFIG.freteMax)}</span></div>
+    <div class="totals est"><span>Total estimado</span><span>a partir de ${brl(cartTotal()+CONFIG.freteMin)}</span></div>
     <div style="font-size:12px;color:var(--muted);margin:-6px 0 12px">O valor exato da entrega é confirmado pelo seu endereço.</div>`
    :`<div class="totals"><span>Total</span><span>${brl(cartTotal())}</span></div>
     <div style="font-size:12px;color:var(--muted);margin:-8px 0 12px">Retirada no local, sem taxa.</div>`)+`
@@ -554,7 +554,7 @@ function sendWA(){
     if(l.note) m+=`    📝 ${l.note}\n`;
   });
   m+=`\n*Total dos itens:* ${brl(cartTotal())}\n`;
-  if(info.tipo==="entrega") m+=`*Taxa de entrega:* ${freteTxt()} (confirmar pelo endereço)\n*Total estimado:* ${brl(cartTotal()+CONFIG.freteMin)} a ${brl(cartTotal()+CONFIG.freteMax)}\n`;
+  if(info.tipo==="entrega") m+=`*Taxa de entrega:* ${freteTxt()} (confirmar pelo endereço)\n*Total estimado:* a partir de ${brl(cartTotal()+CONFIG.freteMin)}\n`;
   m+=`*Pagamento:* ${info.pag}`;
   if(info.pag==="Dinheiro"&&info.troco) m+=`, troco para R$ ${String(info.troco).replace(/^\s*R\$\s*/i,"").trim()}`;
   if(info.obs&&info.obs.trim()) m+=`\n*Obs.:* ${info.obs.trim()}`;
