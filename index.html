@@ -475,7 +475,7 @@ const hamb = extras => L(["hambúrguer artesanal",...extras]).replace(/^h/,"H");
 // Tradicional: vinagrete, milho verde, ervilha, [recheio], purê e batata palha
 const trad = (n,pao,extra) => sal(n,false)+", "+L(["vinagrete","milho verde","ervilha",...(extra?[extra]:[]),BATATA,"batata palha"]);
 // Especial: base + cobertura
-const esp = (n,pao,extras) => sal(n,pao)+", "+L(["milho verde",BATATA,"batata palha","bacon","queijo ralado","maionese especial",...extras]);
+const esp = (n,pao,extras) => sal(n,false)+", "+L(["milho verde",BATATA,"batata palha","bacon","queijo ralado","maionese especial",...extras]);
 // Prensado
 const pren = (extra) => sal(1,false)+", "+L([extra,"ketchup","maionese","mostarda","catupiry original",BATATA,"queijo ralado","batata palha"]);
 
@@ -505,9 +505,9 @@ const CATS = [
     ["Trad. Frango Catupiry (bandeja)",44,trad(2,false,"frango desfiado, catupiry original")]
   ]},
   {id:"esp", title:["Hot Dog","Especial no Pão"], sub:"Servido no pão, 1 salsicha", items:[
-    ["Dog. Cheddar Doritos (pão)",55,esp(1,true,["cheddar","Doritos"])],
-    ["Dog. Cream Cheese Doritos (pão)",55,esp(1,true,["cream cheese","alho frito","Doritos"])],
-    ["Dog. Catupiry Cheddar Doritos (pão)",55,esp(1,true,["catupiry original","cheddar","alho frito","Doritos"])]
+    ["Dog. Cheddar Doritos",55,esp(1,true,["cheddar","Doritos"])],
+    ["Dog. Cream Cheese Doritos",55,esp(1,true,["cream cheese","alho frito","Doritos"])],
+    ["Dog. Catupiry Cheddar Doritos",55,esp(1,true,["catupiry original","cheddar","alho frito","Doritos"])]
   ]},
   {id:"eband", title:["Hot Dog","Especial na Bandeja"], sub:"Com o dobro de recheio, sem pão", items:[
     ["Dog. Cheddar Doritos (bandeja)",65,esp(2,false,["cheddar","Doritos"])],
