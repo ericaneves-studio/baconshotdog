@@ -312,7 +312,7 @@ main,.nav,.ticker{position:relative;z-index:1}
    WhatsApp: 55 + DDD + número, só dígitos.
    Fotos: troque os arquivos da pasta img/ (ou os caminhos abaixo).
    Foto individual por item: ITEM_IMG = { "burger3": "img/x-bacon.jpg" }
-   (ids: burger0..5, trad0..5, esp0..2, pren0..3, tband0..5, eband0..2, beb0..2)
+   (ids: burger0..5, trad0..5, esp0..2, pren0..3, tband0..5, eband0..2, beb0..4)
    ===================================================================== */
 // instagram: "@seuperfil" (ou o link completo). Vazio = botão não aparece.
 /* Horário de funcionamento (horário de Brasília). Chaves: 0=domingo, 1=segunda ... 6=sábado.
@@ -325,12 +325,12 @@ const CAT_IMG = {
   burger:{src:"img/burger.webp",contain:true},
   trad:  {src:"img/dogtrad.webp"},
   esp:   {src:"img/espdog-v2.webp", contain:true},
-  beb:   {src:"img/latas-banner-v2.webp", contain:true},
+  beb:   {src:"img/latas-banner-v3.webp", contain:true},
   pren:  {src:"img/prensado.webp",contain:true},
   tband: {src:"img/bandeja.webp", contain:true},
   eband: {src:"img/bandeja-esp-v3.webp", contain:true},
 };
-const ITEM_IMG = {beb0:"img/lata-coca-v2.webp", beb1:"img/lata-zero-v2.webp", beb2:"img/lata-guarana-v2.webp"};
+const ITEM_IMG = {beb0:"img/lata-coca-v2.webp", beb1:"img/lata-zero-v2.webp", beb2:"img/lata-guarana-v2.webp", beb3:"img/lata-fanta-laranja.webp", beb4:"img/lata-fanta-uva.webp"};
 
 /* ================================ DADOS ================================ */
 const ADICIONAIS = [
@@ -396,7 +396,9 @@ const CATS = [
   {id:"beb", title:["Nossas","Bebidas"], sub:"Toque no + e a bebida já vai pro pedido", emoji:"🥤", items:[
     ["Coca-Cola 350ml",7,"Lata 350 ml.",true],
     ["Coca-Cola Zero 350ml",7,"Lata 350 ml, sem açúcar.",true],
-    ["Guaraná Antarctica 350ml",7,"Lata 350 ml.",true]
+    ["Guaraná Antarctica 350ml",7,"Lata 350 ml.",true],
+    ["Fanta Laranja",7,"Lata 220 ml.",true],
+    ["Fanta Uva 350ml",7,"Lata 350 ml.",true]
   ]}
 ];
 const CHIP_LABEL = {burger:"🍔 Hambúrguer",trad:"🌭 Trad. no Pão",tband:"🍽️ Trad. Bandeja",esp:"🔥 Esp. no Pão",eband:"🍽️ Esp. Bandeja",pren:"🥖 Prensado",beb:"🥤 Bebidas"};
