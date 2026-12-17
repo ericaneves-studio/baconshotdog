@@ -325,6 +325,8 @@ const ADICIONAIS = [
 const L = arr => arr.slice(0,-1).join(", ")+" e "+arr[arr.length-1]+".";
 const BATATA = "purê de batata (batata de verdade 😉)";
 const sal = (n,pao) => pao?"Pão, salsicha Perdigão":(n>1?n+" salsichas Perdigão":"1 salsicha Perdigão");
+// Hambúrguer artesanal + ingredientes
+const hamb = extras => L(["hambúrguer artesanal",...extras]).replace(/^h/,"H");
 // Tradicional: vinagrete, milho verde, ervilha, [recheio], purê e batata palha
 const trad = (n,pao,extra) => sal(n,pao)+", "+L(["vinagrete","milho verde","ervilha",...(extra?[extra]:[]),BATATA,"batata palha"]);
 // Especial: base + cobertura
@@ -334,12 +336,12 @@ const pren = (extra) => sal(1,false)+", "+L([extra,"ketchup","maionese","mostard
 
 const CATS = [
   {id:"burger", title:["Hambúrguer","Artesanal"], items:[
-    ["X-Burguer",22,"Hambúrguer e queijo."],
-    ["X-Salada",24,"Hambúrguer, queijo, alface, tomate."],
-    ["X-Egg",26,"Hambúrguer, queijo, alface, tomate, ovo."],
-    ["X-Bacon",36,"Hambúrguer, queijo, alface, tomate, bacon."],
-    ["X-Tudo",42,"Hambúrguer, presunto, queijo, alface, tomate, bacon, ovo."],
-    ["X-Bacon Especial",52,"Hambúrguer, queijo, alface, tomate, milho, bacon, cream cheese."]
+    ["X-Burguer",22,hamb(["queijo"])],
+    ["X-Salada",24,hamb(["queijo","alface","tomate"])],
+    ["X-Egg",26,hamb(["queijo","alface","tomate","ovo"])],
+    ["X-Bacon",36,hamb(["queijo","alface","tomate","bacon"])],
+    ["X-Tudo",42,hamb(["presunto","queijo","alface","tomate","bacon","ovo"])],
+    ["X-Bacon Especial",52,hamb(["queijo","alface","tomate","milho","bacon","cream cheese"])]
   ]},
   {id:"trad", title:["Hot Dog","Tradicional no Pão"], sub:"Servido no pão — 1 salsicha", items:[
     ["Tradicional (pão)",22,trad(1,true)],
