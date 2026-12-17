@@ -114,6 +114,13 @@ section.cat{padding-top:44px}
   -webkit-mask-image:linear-gradient(to left,#000 45%,transparent 100%);mask-image:linear-gradient(to left,#000 45%,transparent 100%);filter:saturate(1.1)}
 .banner .pic.contain{object-fit:contain;object-position:right center;padding:10px 6px;filter:drop-shadow(0 12px 16px rgba(0,0,0,.6))}
 .banner .pic.flip{transform:scaleX(-1);-webkit-mask-image:linear-gradient(to right,#000 45%,transparent 100%);mask-image:linear-gradient(to right,#000 45%,transparent 100%)}
+.banner .emo{position:absolute;right:9%;top:50%;transform:translateY(-50%) rotate(8deg);font-size:116px;line-height:1;z-index:0;filter:drop-shadow(0 10px 24px rgba(255,106,0,.35))}
+.upsell{margin-top:16px}
+.ups{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.ups::-webkit-scrollbar{display:none}
+.ups button{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px 14px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font:600 13px var(--body,inherit);cursor:pointer;text-align:left}
+.ups button b{color:var(--gold);font-family:var(--head);font-size:13px}
+.ups button:active{transform:scale(.97)}
 .banner .txt{position:relative;z-index:1;max-width:60%}
 .num{font-family:var(--head);font-weight:700;font-size:12px;letter-spacing:.4em;color:var(--orange);text-transform:uppercase}
 .banner h2{margin-top:8px;font-family:var(--head);font-weight:700;font-size:clamp(15px,3.6vw,20px);letter-spacing:.22em;text-transform:uppercase;color:#fff}
@@ -285,7 +292,7 @@ main,.nav,.ticker{position:relative;z-index:1}
    WhatsApp: 55 + DDD + número, só dígitos.
    Fotos: troque os arquivos da pasta img/ (ou os caminhos abaixo).
    Foto individual por item: ITEM_IMG = { "burger3": "img/x-bacon.jpg" }
-   (ids: burger0..5, trad0..5, esp0..2, pren0..3, tband0..5, eband0..2)
+   (ids: burger0..5, trad0..5, esp0..2, pren0..3, tband0..5, eband0..2, beb0..2)
    ===================================================================== */
 // instagram: "@seuperfil" (ou o link completo). Vazio = botão não aparece.
 /* Horário de funcionamento (horário de Brasília). Chaves: 0=domingo, 1=segunda ... 6=sábado.
@@ -355,10 +362,15 @@ const CATS = [
     ["Hambúrguer (prensado)",32,`1 salsicha, hambúrguer, ${PREN}.`],
     ["Bacon (prensado)",36,`1 salsicha, bacon, ${PREN}.`],
     ["Paranazinho",30,"2 salsichas, ketchup, maionese, mostarda, frango, alface, batata palha."]
+  ]},
+  {id:"beb", title:["Nossas","Bebidas"], sub:"Bebidas — toque no + e já vai pro pedido", emoji:"🥤", items:[
+    ["Coca-Cola 350ml",7,"Lata 350 ml.",true],
+    ["Coca-Cola Zero 350ml",7,"Lata 350 ml, sem açúcar.",true],
+    ["Guaraná Antarctica 350ml",7,"Lata 350 ml.",true]
   ]}
 ];
-const CHIP_LABEL = {burger:"🍔 Hambúrguer",trad:"🌭 Trad. no Pão",tband:"🍽️ Trad. Bandeja",esp:"🔥 Esp. no Pão",eband:"🍽️ Esp. Bandeja",pren:"🥖 Prensado"};
-CATS.forEach(c=>c.items=c.items.map(([name,price,desc],i)=>({id:c.id+i,cat:c.id,name,price,desc})));
+const CHIP_LABEL = {burger:"🍔 Hambúrguer",trad:"🌭 Trad. no Pão",tband:"🍽️ Trad. Bandeja",esp:"🔥 Esp. no Pão",eband:"🍽️ Esp. Bandeja",pren:"🥖 Prensado",beb:"🥤 Bebidas"};
+CATS.forEach(c=>c.items=c.items.map(([name,price,desc,drink],i)=>({id:c.id+i,cat:c.id,name,price,desc,drink:!!drink})));
 const ALL = Object.fromEntries(CATS.flatMap(c=>c.items).map(i=>[i.id,i]));
 
 /* ================================ UTIL ================================ */
@@ -379,15 +391,15 @@ function renderMenu(){
   $("#menu").innerHTML = CATS.map((c,n)=>{const im=CAT_IMG[c.id];return `
     <section class="cat" id="cat-${c.id}">
       <div class="banner">
-        ${im?`<img class="pic${im.flip?" flip":""}${im.contain?" contain":""}" src="${im.src}" alt="">`:""}
+        ${im?`<img class="pic${im.flip?" flip":""}${im.contain?" contain":""}" src="${im.src}" alt="">`:c.emoji?`<div class="emo" aria-hidden="true">${c.emoji}</div>`:""}
         <div class="txt"><div class="num">Nº ${String(n+1).padStart(2,"0")}</div>
           <h2>${c.title[0]}<b>${c.title[1]}</b></h2>${c.sub?`<div class="sub">${c.sub}</div>`:""}</div>
       </div>
       <div class="grid">${c.items.map(it=>`
-        <button class="item" onclick="openItem('${it.id}')">
+        <button class="item" onclick="${it.drink?`quickAdd('${it.id}')`:`openItem('${it.id}')`}">
           <div class="top">${ITEM_IMG[it.id]?`<img class="thumb" src="${ITEM_IMG[it.id]}" alt="">`:""}
             <div><div class="nm">${esc(it.name)}</div><div class="ds">${esc(it.desc)}</div></div></div>
-          <div class="bot"><div class="price"><small>R$</small>${it.price.toFixed(2).replace(".",",")}</div><span class="pill">Pedir <i>+</i></span></div>
+          <div class="bot"><div class="price"><small>R$</small>${it.price.toFixed(2).replace(".",",")}</div><span class="pill">${it.drink?"Adicionar":"Pedir"} <i>+</i></span></div>
         </button>`).join("")}</div>
     </section>`}).join("");
   document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>document.getElementById("cat-"+b.dataset.c).scrollIntoView());
@@ -423,6 +435,12 @@ function refreshItem(){
     $("#row-"+a.id).classList.toggle("sel",q>0)});
   $("#miTotal").textContent=brl(unitPrice(cur.item,cur.adds)*cur.qty);
 }
+function quickAdd(id,fromCart){
+  const it=ALL[id],key=id+"|[]|",ex=cart.find(l=>l.key===key);
+  if(ex)ex.qty=Math.min(20,ex.qty+1);else cart.push({key,id,qty:1,adds:{},note:""});
+  save();updateBar(true);
+  if($("#ovCart").classList.contains("open"))renderCart();else toast("✔ "+it.name+" adicionada ao pedido");
+}
 function addToCart(){
   const adds=Object.fromEntries(Object.entries(cur.adds).filter(([,q])=>q>0));
   const note=$("#miNote").value.trim();
@@ -456,7 +474,9 @@ function renderCart(){
       <div class="ctl"><div class="step"><button aria-label="Diminuir quantidade" onclick="cartQty(${i},-1)">−</button><span>${l.qty}</span><button class="p" aria-label="Aumentar quantidade" onclick="cartQty(${i},1)">+</button></div>
       <button class="rm" onclick="cartQty(${i},-99)">remover</button></div></div>`}).join("");
   const ent=info.tipo==="entrega";
-  $("#cartBody").innerHTML=lines+`
+  const drinks=Object.values(ALL).filter(i=>i.drink),hasDrink=cart.some(l=>ALL[l.id].drink);
+  const upsell=hasDrink?"":`<div class="upsell"><div class="lbl">Quer uma bebida?</div><div class="ups">${drinks.map(d=>`<button onclick="quickAdd('${d.id}')"><span>${esc(d.name)}</span><b>+ ${brl(d.price)}</b></button>`).join("")}</div></div>`;
+  $("#cartBody").innerHTML=lines+upsell+`
     <div class="lbl" style="margin-top:20px">Seus dados</div>
     <div class="field"><input type="text" id="fNome" placeholder="Seu nome" value="${esc(info.nome||"")}" autocomplete="name"></div>
     <div class="field seg"><button class="${ent?"on":""}" onclick="setTipo('entrega')">🛵 Entrega</button><button class="${ent?"":"on"}" onclick="setTipo('retirada')">🏃 Retirada</button></div>
