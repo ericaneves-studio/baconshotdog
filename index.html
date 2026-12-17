@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bacon's Hot Dog — Faça seu pedido</title>
+<title>Bacon's Hot Dog | Faça seu pedido</title>
 <meta name="description" content="Hambúrguer artesanal e hot dogs. Monte seu pedido e envie direto no WhatsApp.">
 <meta name="theme-color" content="#070707">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Bacon's Hot Dog">
-<meta property="og:title" content="Bacon's Hot Dog — Faça seu pedido">
+<meta property="og:title" content="Bacon's Hot Dog | Faça seu pedido">
 <meta property="og:description" content="Hambúrguer artesanal e hot dogs. Monte seu pedido e envie direto no WhatsApp.">
 <meta property="og:url" content="https://ericaneves-studio.github.io/baconshotdog/">
 <meta property="og:image" content="https://ericaneves-studio.github.io/baconshotdog/og.jpg">
@@ -361,7 +361,7 @@ const CATS = [
     ["X-Tudo",42,hamb(["presunto","queijo","alface","tomate","bacon","ovo"])],
     ["X-Bacon Especial",52,hamb(["queijo","alface","tomate","milho","bacon","cream cheese"])]
   ]},
-  {id:"trad", title:["Hot Dog","Tradicional no Pão"], sub:"Servido no pão — 1 salsicha", items:[
+  {id:"trad", title:["Hot Dog","Tradicional no Pão"], sub:"Servido no pão, 1 salsicha", items:[
     ["Tradicional (pão)",22,trad(1,true)],
     ["Trad. Hambúrguer (pão)",28,trad(1,true,"hambúrguer")],
     ["Trad. Frango (pão)",28,trad(1,true,"frango desfiado")],
@@ -369,7 +369,7 @@ const CATS = [
     ["Trad. Bacon (pão)",37,trad(1,true,"bacon")],
     ["Trad. Frango Catupiry (pão)",37,trad(1,true,"frango desfiado, catupiry original")]
   ]},
-  {id:"tband", title:["Hot Dog","Tradicional na Bandeja"], sub:"Servido na bandeja — 2 salsichas", items:[
+  {id:"tband", title:["Hot Dog","Tradicional na Bandeja"], sub:"Servido na bandeja, 2 salsichas", items:[
     ["Tradicional (bandeja)",32,trad(2,false)],
     ["Trad. Hambúrguer (bandeja)",38,trad(2,false,"hambúrguer")],
     ["Trad. Frango (bandeja)",38,trad(2,false,"frango desfiado")],
@@ -377,12 +377,12 @@ const CATS = [
     ["Trad. Bacon (bandeja)",44,trad(2,false,"bacon")],
     ["Trad. Frango Catupiry (bandeja)",44,trad(2,false,"frango desfiado, catupiry original")]
   ]},
-  {id:"esp", title:["Hot Dog","Especial no Pão"], sub:"Servido no pão — 1 salsicha", items:[
+  {id:"esp", title:["Hot Dog","Especial no Pão"], sub:"Servido no pão, 1 salsicha", items:[
     ["Dog. Cheddar Doritos (pão)",55,esp(1,true,["cheddar","Doritos"])],
     ["Dog. Cream Cheese Doritos (pão)",55,esp(1,true,["cream cheese","alho frito","Doritos"])],
     ["Dog. Catupiry Cheddar Doritos (pão)",55,esp(1,true,["catupiry original","cheddar","alho frito","Doritos"])]
   ]},
-  {id:"eband", title:["Hot Dog","Especial na Bandeja"], sub:"Com o dobro de recheio — sem pão", items:[
+  {id:"eband", title:["Hot Dog","Especial na Bandeja"], sub:"Com o dobro de recheio, sem pão", items:[
     ["Dog. Cheddar Doritos (bandeja)",65,esp(2,false,["cheddar","Doritos"])],
     ["Dog. Cream Cheese Doritos (bandeja)",65,esp(2,false,["cream cheese","alho frito","Doritos"])],
     ["Dog. Catupiry Cheddar Doritos (bandeja)",65,esp(2,false,["catupiry original","cheddar","alho frito","Doritos"])]
@@ -393,7 +393,7 @@ const CATS = [
     ["Bacon (prensado)",36,pren("bacon")],
     ["Paranazinho",30,sal(2,false)+", "+L(["ketchup","maionese","mostarda","frango","alface","batata palha"])]
   ]},
-  {id:"beb", title:["Nossas","Bebidas"], sub:"Bebidas — toque no + e já vai pro pedido", emoji:"🥤", items:[
+  {id:"beb", title:["Nossas","Bebidas"], sub:"Toque no + e a bebida já vai pro pedido", emoji:"🥤", items:[
     ["Coca-Cola 350ml",7,"Lata 350 ml.",true],
     ["Coca-Cola Zero 350ml",7,"Lata 350 ml, sem açúcar.",true],
     ["Guaraná Antarctica 350ml",7,"Lata 350 ml.",true]
@@ -530,19 +530,19 @@ function sendWA(){
   if(!info.nome||!info.nome.trim()){toast("Informe seu nome 🙂");$("#fNome")&&$("#fNome").focus();return}
   if(info.tipo==="entrega"&&(!info.end||!info.end.trim())){toast("Informe o endereço de entrega");$("#fEnd")&&$("#fEnd").focus();return}
   const ss=storeStatus();
-  if(ss&&!ss.open&&CONFIG.bloquearForaDoHorario){toast("Estamos fechados no momento"+(ss.next?" — abrimos "+ss.next:""));return}
-  let m=`🔥 *NOVO PEDIDO — ${CONFIG.nomeLoja}* 🔥\n`+(ss&&!ss.open?`⚠️ _Pedido feito fora do horário de funcionamento_\n`:"")+`\n*Cliente:* ${info.nome.trim()}\n*Tipo:* ${info.tipo==="entrega"?"Entrega 🛵":"Retirada 🏃"}\n`;
+  if(ss&&!ss.open&&CONFIG.bloquearForaDoHorario){toast("Estamos fechados no momento"+(ss.next?". Abrimos "+ss.next:""));return}
+  let m=`🔥 *NOVO PEDIDO: ${CONFIG.nomeLoja}* 🔥\n`+(ss&&!ss.open?`⚠️ _Pedido feito fora do horário de funcionamento_\n`:"")+`\n*Cliente:* ${info.nome.trim()}\n*Tipo:* ${info.tipo==="entrega"?"Entrega 🛵":"Retirada 🏃"}\n`;
   if(info.tipo==="entrega") m+=`*Endereço:* ${info.end.trim()}\n`;
   m+=`\n*ITENS*\n`;
   cart.forEach(l=>{const it=ALL[l.id];
-    m+=`\n▪️ ${l.qty}x *${it.name}* — ${brl(lineTotal(l))}\n`;
+    m+=`\n▪️ ${l.qty}x *${it.name}*: ${brl(lineTotal(l))}\n`;
     Object.entries(l.adds).forEach(([id,q])=>{const a=ADICIONAIS.find(a=>a.id===id);m+=`    + ${q}x ${a.name} (${brl(a.price*q)}/un.)\n`});
     if(l.note) m+=`    📝 ${l.note}\n`;
   });
   m+=`\n*Total dos itens:* ${brl(cartTotal())}\n`;
   if(info.tipo==="entrega") m+=`_(taxa de entrega a combinar)_\n`;
   m+=`*Pagamento:* ${info.pag}`;
-  if(info.pag==="Dinheiro"&&info.troco) m+=` — troco para R$ ${String(info.troco).replace(/^\s*R\$\s*/i,"").trim()}`;
+  if(info.pag==="Dinheiro"&&info.troco) m+=`, troco para R$ ${String(info.troco).replace(/^\s*R\$\s*/i,"").trim()}`;
   if(info.obs&&info.obs.trim()) m+=`\n*Obs.:* ${info.obs.trim()}`;
   const wa=`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(m)}`;
   const w=window.open(wa,"_blank");
