@@ -363,7 +363,9 @@ const CONFIG = { whatsapp: "5519989369750", nomeLoja: "Bacon's Hot Dog", instagr
     {cep:"13051028", taxa:5, nome:"Rua Orlindo Marçal Oliveira Valle"},
     {cep:"13051063", taxa:6, nome:"Rua Profª Ruth Oliveira Silveira Belo"},
     {cep:"13051565", taxa:6, nome:"Rua Mário Moreira de Araújo (Jd. Nossa Senhora de Lourdes)"},
-    {de:13051205, ate:13051215, taxa:3, nome:"Jardim Santa Cruz, só os prédios e condomínios (Av. Herbert de Souza, Av. Maria Clara Machado e ruas 209 a 215)"},
+    {cep:"13051205", numeros:[50,194,275], taxa:3, nome:"Condomínios na Av. Herbert de Souza: Primavera 1 (50), Primavera 2 / Pascoal Moreira Cabral (194), Raposo Tavares (275)"},
+    {cep:"13051207", numeros:[50,51,210], taxa:3, nome:"Condomínios na Av. Maria Clara Machado: Domingos Jorge Velho (50), Borba Gato (51), Fernão Dias (210)"},
+    {de:13051250, ate:13051259, taxa:3, nome:"Parque Camboriú (Rua 3 a 9, Valmir José Pérez, Rio Ipanema, Rua Aparecida Leopoldina Faustino)"},
     {de:13051141, ate:13051172, taxa:4, nome:"Jardim São José (inclui a Rua Manoel Militão de Melo, 13051-143)"},
     {bairro:"oziel", taxa:7, nome:"Parque Oziel"},
     {bairro:"icarai", taxa:7, nome:"Jardim Icaraí"},
@@ -388,9 +390,11 @@ const CONFIG = { whatsapp: "5519989369750", nomeLoja: "Bacon's Hot Dog", instagr
   };                            /* linha reta x 1,3 = distância aproximada pelas ruas */
 const freteTxt=()=>"confirmada pela loja";
 const normT=t=>(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const numEnd=()=>{const m=((typeof info!=="undefined"&&info.num)||"").match(/\d+/);return m?+m[0]:null};
+const cepPorNumero=cep=>CONFIG.regrasFrete.some(r=>r.cep===cep&&r.numeros);
 function taxaPorRegiao(cep,bairro){
-  const n=+cep,b=normT(bairro);
-  const r=CONFIG.regrasFrete.find(r=>r.cep?r.cep===cep:r.de?(n>=r.de&&n<=r.ate):r.bairro?(r.exato?b===r.bairro:b.includes(r.bairro)):false);
+  const n=+cep,b=normT(bairro),num=numEnd();
+  const r=CONFIG.regrasFrete.find(r=>r.cep?(r.cep===cep&&(!r.numeros||(num!=null&&r.numeros.includes(num)))):r.de?(n>=r.de&&n<=r.ate):r.bairro?(r.exato?b===r.bairro:b.includes(r.bairro)):false);
   return r?r.taxa:null;
 }
 const CAT_IMG = {
@@ -655,7 +659,7 @@ function bindForm(){
   const map={fNome:"nome",fEnd:"end",fTroco:"troco",fObs:"obs",fComp:"comp"};
   Object.keys(map).forEach(id=>{const el=$("#"+id);if(el)el.oninput=()=>{info[map[id]]=el.value;save()}});
   const c=$("#fCep");if(c)c.oninput=()=>{const d=c.value.replace(/\D/g,"").slice(0,8);c.value=d.length>5?d.slice(0,5)+"-"+d.slice(5):d;info.cep=c.value;save();if(d.length===8){FR.st='busca';++frSeq;FR.taxa=null;updFrete();agendaFrete()}else{clearTimeout(frTimer);++frSeq;FR={st:"",km:0,taxa:null,rua:"",bairro:"",cidade:""};updFrete()}};
-  const n=$("#fNum");if(n)n.oninput=()=>{info.num=n.value;save();if(CONFIG.orsKey&&(FR.st==="est"||FR.st==="fora")&&(info.cep||"").replace(/\D/g,"").length===8){FR.st="busca";++frSeq;updFrete();agendaFrete()}};
+  const n=$("#fNum");if(n)n.oninput=()=>{info.num=n.value;save();const cd=(info.cep||"").replace(/\D/g,"");if(cd.length===8&&((CONFIG.orsKey&&(FR.st==="est"||FR.st==="fora"))||cepPorNumero(cd))){FR.st="busca";++frSeq;updFrete();agendaFrete()}};
 }
 function renderCart(){
   if(!cart.length){
