@@ -271,7 +271,7 @@ main,.nav,.ticker{position:relative;z-index:1}
 .natal-chip b{color:var(--gold)}
 .esp-note{margin-top:16px;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,210,122,.35);background:linear-gradient(180deg,rgba(168,15,9,.35),rgba(60,6,4,.35));font-family:var(--head);font-size:13.5px;line-height:1.5;color:#f5f2ee}
 .esp-note>span{display:block;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:11.5px;color:var(--gold);margin-bottom:6px}
-.esp-note b{color:#fff}.esp-note small{display:block;margin-top:6px;color:var(--muted);font-size:12px}
+.esp-note b{color:#fff}
 .natal-ov{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.78);backdrop-filter:blur(5px)}
 .natal-ov.open{display:flex;animation:natalIn .35s ease-out both}
 .natal-lock{overflow:hidden}
@@ -281,11 +281,11 @@ main,.nav,.ticker{position:relative;z-index:1}
 .natal-box img{display:block;width:auto;height:clamp(150px,28dvh,230px);max-width:70%;margin:14px auto 4px;object-fit:contain;filter:drop-shadow(0 12px 18px rgba(0,0,0,.5))}
 .natal-x{position:absolute;top:10px;right:12px;z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.45);color:#fff;font-size:22px;line-height:1;cursor:pointer}
 .natal-eyebrow{display:block;font:700 11.5px var(--head);letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
-.natal-box h3{margin:8px 0 14px;font-family:var(--serif);font-weight:900;font-size:clamp(24px,7vw,30px);line-height:1.1;color:#fff}
+.natal-box h3{margin:10px 0 14px;font-family:var(--serif);font-weight:900;font-size:clamp(24px,7vw,30px);line-height:1.1;color:#fff}
 .natal-box .nd{padding:12px 14px;margin-bottom:8px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
 .natal-box .nd b{display:block;font:800 17px var(--head);color:#fff}
 .natal-box .nd span{display:block;margin-top:2px;font:700 15px var(--head);color:var(--gold)}
-.natal-box p{margin:10px 0 16px;font-size:12.5px;color:var(--muted)}
+.natal-box #natalDatas{margin-bottom:18px}
 @keyframes natalIn{from{opacity:0}to{opacity:1}}
 @keyframes natalPop{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
 </style>
@@ -371,10 +371,8 @@ main,.nav,.ticker{position:relative;z-index:1}
     <button type="button" class="natal-x" aria-label="Fechar" onclick="natalFechar()">&times;</button>
     <img src="img/mascote-natal-v1.webp" alt="" width="666" height="760">
     <div class="natal-txt">
-      <span class="natal-eyebrow">🎄 Feliz Natal</span>
-      <h3 id="natalT">Horário especial de Natal</h3>
+      <h3 id="natalT">Horário especial de Natal e Ano Novo</h3>
       <div id="natalDatas"></div>
-      <p>Nos demais dias, seguimos no horário normal.</p>
       <button type="button" class="cta" id="natalGo" onclick="natalFechar()">Ver cardápio</button>
     </div>
   </div>
@@ -937,9 +935,9 @@ function natalGrupos(){const E=CONFIG.horarioEspecial||{},g={};natalDatas().forE
   return Object.entries(g).map(([t,ks])=>({t,txt:ks.map(k=>`${dmy(k)} (${DIAS[new Date(k+"T12:00:00Z").getUTCDay()]})`).join(" e ")}))}
 function natalUI(){
   const gr=natalGrupos(),chip=$("#natalChip");
-  if(chip){chip.hidden=!gr.length;if(gr.length)chip.innerHTML="🎄 Horário especial de Natal · <b>"+natalDatas().map(dmy).join(" e ")+"</b>"}
+  if(chip){chip.hidden=!gr.length;if(gr.length)chip.innerHTML="🎄 Horário especial de Natal e Ano Novo · <b>"+natalDatas().map(dmy).join(" e ")+"</b>"}
 }
-function natalNote(){const gr=natalGrupos();return gr.length?`<div class="esp-note"><span>🎄 Horário especial de Natal</span>${gr.map(g=>`<div><b>${g.txt}</b>, ${g.t}</div>`).join("")}<small>Nos demais dias, horário normal.</small></div>`:""}
+function natalNote(){const gr=natalGrupos();return gr.length?`<div class="esp-note"><span>🎄 Horário especial de Natal e Ano Novo</span>${gr.map(g=>`<div><b>${g.txt}</b>, ${g.t}</div>`).join("")}</div>`:""}
 function natalAbrir(){
   const gr=natalGrupos(),ov=$("#natalOv");if(!gr.length||!ov)return;
   $("#natalDatas").innerHTML=gr.map(g=>`<div class="nd"><b>${g.txt}</b><span>${g.t}</span></div>`).join("");
