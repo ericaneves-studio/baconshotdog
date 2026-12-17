@@ -288,6 +288,26 @@ main,.nav,.ticker{position:relative;z-index:1}
 .natal-box #natalDatas{margin-bottom:18px}
 @keyframes natalIn{from{opacity:0}to{opacity:1}}
 @keyframes natalPop{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+
+/* ===== Natal: animações ===== */
+.natal-snow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;border-radius:inherit}
+.natal-snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.85;filter:blur(.3px);animation:snowF linear infinite}
+@keyframes snowF{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--dx),640px,0)}}
+.natal-box img,.natal-txt,.natal-lights{position:relative;z-index:1}
+.natal-lights{display:flex;justify-content:space-between;width:calc(100% - 110px);margin:0 auto;padding-top:11px}
+.natal-lights i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px 2px var(--c);animation:bulb 1.5s ease-in-out infinite alternate}
+.natal-lights i:nth-child(4n+1){--c:#ff3b30}.natal-lights i:nth-child(4n+2){--c:#ffd27a}.natal-lights i:nth-child(4n+3){--c:#2ecc71}.natal-lights i:nth-child(4n){--c:#fff}
+.natal-lights i:nth-child(even){animation-delay:.75s}.natal-lights i:nth-child(3n){animation-duration:1.1s}
+@keyframes bulb{from{opacity:.35;transform:scale(.8)}to{opacity:1;transform:scale(1.1)}}
+.natal-box img{transform-origin:50% 100%;animation:natalBob 3.2s ease-in-out infinite}
+@keyframes natalBob{0%,100%{transform:translateY(0) rotate(-1.4deg)}50%{transform:translateY(-6px) rotate(1.4deg)}}
+.natal-box h3{background:linear-gradient(100deg,#fff 42%,#ffd27a 50%,#fff 58%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:natalShine 4.5s ease-in-out infinite}
+@keyframes natalShine{from{background-position:120% 0}to{background-position:-30% 0}}
+#natalGo{animation:natalGlow 2.2s ease-in-out infinite}
+@keyframes natalGlow{0%,100%{box-shadow:0 8px 22px rgba(255,106,0,.35)}50%{box-shadow:0 8px 34px rgba(255,159,10,.75)}}
+.natal-chip{animation:chipGlow 2.8s ease-in-out infinite}
+@keyframes chipGlow{0%,100%{box-shadow:0 0 0 0 rgba(229,35,27,0)}50%{box-shadow:0 0 16px 2px rgba(229,35,27,.55)}}
+.ticker span.nt{color:#fff;text-shadow:0 0 14px rgba(255,90,70,.75)}
 </style>
 </head>
 <body>
@@ -368,6 +388,8 @@ main,.nav,.ticker{position:relative;z-index:1}
 
 <div class="natal-ov" id="natalOv" role="dialog" aria-modal="true" aria-labelledby="natalT">
   <div class="natal-box">
+    <div class="natal-snow" id="natalSnow"></div>
+    <div class="natal-lights" id="natalLights"></div>
     <button type="button" class="natal-x" aria-label="Fechar" onclick="natalFechar()">&times;</button>
     <img src="img/mascote-natal-v1.webp" alt="" width="666" height="760">
     <div class="natal-txt">
@@ -934,12 +956,27 @@ const fmtEsp=r=>r.map(([x,y])=>`das ${x.replace(":00","h")} ${y==="23:59"||y==="
 function natalGrupos(){const E=CONFIG.horarioEspecial||{},g={};natalDatas().forEach(k=>{const t=fmtEsp(E[k]);(g[t]=g[t]||[]).push(k)});
   return Object.entries(g).map(([t,ks])=>({t,txt:ks.map(k=>`${dmy(k)} (${DIAS[new Date(k+"T12:00:00Z").getUTCDay()]})`).join(" e ")}))}
 function natalUI(){
-  const gr=natalGrupos(),chip=$("#natalChip");
+  const gr=natalGrupos(),chip=$("#natalChip");tickerBuild();
   if(chip){chip.hidden=!gr.length;if(gr.length)chip.innerHTML="🎄 Horário especial de Natal e Ano Novo · <b>"+natalDatas().map(dmy).join(" e ")+"</b>"}
 }
 function natalNote(){const gr=natalGrupos();return gr.length?`<div class="esp-note"><span>🎄 Horário especial de Natal e Ano Novo</span>${gr.map(g=>`<div><b>${g.txt}</b>, ${g.t}</div>`).join("")}</div>`:""}
+function natalFx(){
+  const sn=$("#natalSnow"),lg=$("#natalLights");
+  if(lg&&!lg.children.length)lg.innerHTML="<i></i>".repeat(9);
+  if(sn&&!sn.children.length){let h="";for(let i=0;i<26;i++){const z=2+Math.random()*4.5,dx=(Math.random()*60-30).toFixed(0);
+    h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;opacity:${(.45+Math.random()*.5).toFixed(2)};--dx:${dx}px;animation-duration:${(5+Math.random()*6).toFixed(1)}s;animation-delay:-${(Math.random()*10).toFixed(1)}s"></i>`}
+    sn.innerHTML=h}
+}
+let tickNat=null;
+function tickerBuild(){
+  const on=natalDatas().length>0;if(on===tickNat)return;tickNat=on;
+  const base=["Hambúrguer artesanal","Hot dog tradicional","Dog prensado","Hot dog especial","Pedido direto no WhatsApp","Fazemos entrega"];
+  const it=(on?["🎄 Horário especial de Natal e Ano Novo","Abriremos nos feriados"].map(t=>`<span class="nt">${t}</span>`):[]).concat(base.map(t=>`<span>${t}</span>`));
+  const box=document.querySelector(".ticker>div");if(!box)return;
+  box.innerHTML=it.join("")+it.join("");box.style.animationDuration=(28*it.length/6).toFixed(0)+"s";
+}
 function natalAbrir(){
-  const gr=natalGrupos(),ov=$("#natalOv");if(!gr.length||!ov)return;
+  const gr=natalGrupos(),ov=$("#natalOv");if(!gr.length||!ov)return;natalFx();
   $("#natalDatas").innerHTML=gr.map(g=>`<div class="nd"><b>${g.txt}</b><span>${g.t}</span></div>`).join("");
   ov.classList.add("open");document.body.classList.add("natal-lock");setTimeout(()=>{const b=$("#natalGo");b&&b.focus({preventScroll:true})},60)}
 function natalFechar(){const ov=$("#natalOv");if(!ov)return;ov.classList.remove("open");document.body.classList.remove("natal-lock");try{sessionStorage.setItem("bacons_natal","1")}catch(e){}}
