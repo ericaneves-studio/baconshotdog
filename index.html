@@ -341,8 +341,8 @@ const CONFIG = { whatsapp: "5519989369750", nomeLoja: "Bacon's Hot Dog", instagr
     {cep:"13051565", taxa:6, nome:"Rua Mário Moreira de Araújo (Jd. Nossa Senhora de Lourdes)"},
     {de:13051205, ate:13051215, taxa:3, nome:"Jardim Santa Cruz"},
     {de:13051141, ate:13051172, taxa:3, nome:"Jardim São José"},
-    {de:13059252, ate:13059900, taxa:10, nome:"Swiss Park (região, vários bairros e condomínios)"},
-    {bairro:"oziel", taxa:7, nome:"Parque Oziel"}
+    {bairro:"oziel", taxa:7, nome:"Parque Oziel"},   /* antes da regra 13049, para o Oziel não cair nos R$ 10 */
+    {de:13049000, ate:13049999, taxa:10, nome:"Swiss Park (CEP 13049, vários condomínios)"}
   ],
   /* Endereço que NÃO está nas regras acima: estimativa pela distância até a loja (mostrada ao cliente como "estimada, confirmada pela loja"). */
   loja: {lat:-22.9652, lon:-47.0907},   /* Rua Aparecida Leopoldina Faustino */
