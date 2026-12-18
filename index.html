@@ -521,7 +521,7 @@ const CATS = [
     ["Bacon (prensado)",36,pren("bacon")],
     ["Paranazinho",30,sal(2,false)+", "+L(["ketchup","maionese","mostarda","frango","alface","batata palha"])]
   ]},
-  {id:"frances", title:["Lanche no","Pão Francês"], sub:"Cada lanche vai em 2 pães franceses recheados", items:[
+  {id:"frances", title:["Lanche no","Pão Francês"], sub:"Cada lanche vai em 2 pães franceses recheados<small style=\"display:block;margin-top:6px;font-size:11px;opacity:.75\">Imagens meramente ilustrativas</small>", items:[
     ["Lanche de Linguiça",25,"2 pães franceses recheados com "+L(["linguiça","vinagrete","batata palha","mussarela"])],
     ["Lanche de Costela",30,"2 pães franceses recheados com "+L(["costela desfiada","vinagrete","batata palha","mussarela","alface"])]
   ]},
@@ -585,7 +585,7 @@ function renderMenu(){
 let cur=null;
 function openItem(id){
   const it=ALL[id]; cur={item:it,qty:1,adds:{},note:""};
-  $("#miName").textContent=it.name; $("#miDesc").textContent=it.desc; $("#miNote").value="";
+  $("#miName").textContent=it.name; $("#miDesc").textContent=it.desc; if(it.cat==="frances"){const n=document.createElement("small");n.style.cssText="display:block;margin-top:6px;opacity:.7";n.textContent="Imagem meramente ilustrativa";$("#miDesc").appendChild(n)} $("#miNote").value="";
   const im=ITEM_IMG[id]?{src:ITEM_IMG[id]}:CAT_IMG[it.cat]; const mi=$("#miImg");
   if(im){mi.src=im.src;mi.style.display="";mi.style.transform=im.flip?"scaleX(-1)":""}else mi.style.display="none";
   $("#miAdds").innerHTML = ADICIONAIS.map(a=>`
