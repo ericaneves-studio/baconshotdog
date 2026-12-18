@@ -454,10 +454,11 @@ const CAT_IMG = {
   esp:   {src:"img/espdog-v2.webp", contain:true},
   beb:   {src:"img/latas-banner-v4.webp", contain:true},
   pren:  {src:"img/prensado.webp",contain:true},
+  frances:{src:"img/lanche-costela.webp",contain:true},
   tband: {src:"img/bandeja.webp", contain:true},
   eband: {src:"img/bandeja-esp-v3.webp", contain:true},
 };
-const ITEM_IMG = {beb0:"img/lata-coca-v2.webp", beb1:"img/lata-zero-v2.webp", beb2:"img/lata-guarana-v2.webp", beb3:"img/lata-fanta-laranja.webp", beb4:"img/lata-fanta-uva.webp", beb5:"img/garrafa-coca-600.webp", beb6:"img/garrafa-coca-2l.webp"};
+const ITEM_IMG = {beb0:"img/lata-coca-v2.webp", beb1:"img/lata-zero-v2.webp", beb2:"img/lata-guarana-v2.webp", beb3:"img/lata-fanta-laranja.webp", beb4:"img/lata-fanta-uva.webp", beb5:"img/garrafa-coca-600.webp", beb6:"img/garrafa-coca-2l.webp", frances0:"img/lanche-linguica.webp", frances1:"img/lanche-costela.webp"};
 
 /* ================================ DADOS ================================ */
 const ADICIONAIS = [
@@ -520,6 +521,10 @@ const CATS = [
     ["Bacon (prensado)",36,pren("bacon")],
     ["Paranazinho",30,sal(2,false)+", "+L(["ketchup","maionese","mostarda","frango","alface","batata palha"])]
   ]},
+  {id:"frances", title:["Lanche no","Pão Francês"], sub:"Cada lanche vai em 2 pães franceses recheados", items:[
+    ["Lanche de Linguiça",25,"2 pães franceses recheados com "+L(["linguiça","vinagrete","batata palha","mussarela"])],
+    ["Lanche de Costela",30,"2 pães franceses recheados com "+L(["costela desfiada","vinagrete","batata palha","mussarela","alface"])]
+  ]},
   {id:"beb", title:["Nossas","Bebidas"], sub:"Toque no + e a bebida já vai pro pedido", emoji:"🥤", items:[
     ["Coca-Cola 350ml",7,"Lata 350 ml.",true],
     ["Coca-Cola Zero 350ml",7,"Lata 350 ml, sem açúcar.",true],
@@ -530,7 +535,7 @@ const CATS = [
     ["Coca-Cola 2 Litros",16,"Garrafa 2 litros.",true]
   ]}
 ];
-const CHIP_LABEL = {burger:"🍔 Hambúrguer",trad:"🌭 Trad. no Pão",tband:"🍽️ Trad. Bandeja",esp:"🔥 Esp. no Pão",eband:"🍽️ Esp. Bandeja",pren:"🥖 Prensado",beb:"🥤 Bebidas"};
+const CHIP_LABEL = {burger:"🍔 Hambúrguer",trad:"🌭 Trad. no Pão",tband:"🍽️ Trad. Bandeja",esp:"🔥 Esp. no Pão",eband:"🍽️ Esp. Bandeja",pren:"🥖 Prensado",frances:"🥪 Pão Francês",beb:"🥤 Bebidas"};
 CATS.forEach(c=>c.items=c.items.map(([name,price,desc,drink],i)=>({id:c.id+i,cat:c.id,name,price,desc,drink:!!drink})));
 const ALL = Object.fromEntries(CATS.flatMap(c=>c.items).map(i=>[i.id,i]));
 
