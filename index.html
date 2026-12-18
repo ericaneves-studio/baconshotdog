@@ -471,7 +471,7 @@ const CAT_IMG = {
   tband: {src:"img/bandeja.webp", contain:true},
   eband: {src:"img/bandeja-esp-v3.webp", contain:true},
 };
-const ITEM_IMG = {beb0:"img/lata-coca-v2.webp", beb1:"img/lata-zero-v2.webp", beb2:"img/lata-guarana-v2.webp", beb3:"img/lata-fanta-laranja.webp", beb4:"img/lata-fanta-uva.webp", beb5:"img/garrafa-coca-600.webp", beb6:"img/garrafa-coca-2l.webp", tband0:"img/bandeja-tradicional.webp", trad5:"img/dog-frango-catupiry.webp", trad4:"img/dog-bacon.webp", trad3:"img/dog-calabresa.webp", burger5:"img/x-bacon-especial.webp", burger4:"img/x-tudo.webp", burger3:"img/x-bacon.webp", tband2:"img/bandeja-frango.webp", tband5:"img/bandeja-frango-catupiry.webp", frances0:"img/lanche-linguica.webp", frances1:"img/lanche-costela.webp"};
+const ITEM_IMG = {beb0:"img/lata-coca-v2.webp", beb1:"img/lata-zero-v2.webp", beb2:"img/lata-guarana-v2.webp", beb3:"img/lata-fanta-laranja.webp", beb4:"img/lata-fanta-uva.webp", beb5:"img/garrafa-coca-600.webp", beb6:"img/garrafa-coca-2l.webp", tband0:"img/bandeja-tradicional.webp", trad5:"img/dog-frango-catupiry.webp", trad4:"img/dog-bacon.webp", trad3:"img/dog-calabresa.webp", burger5:"img/x-bacon-especial.webp", burger4:"img/x-tudo.webp", burger3:"img/x-bacon.webp", eband0:"img/bandeja-especial.webp", esp0:"img/dog-especial.webp", esp1:"img/dog-especial.webp", esp2:"img/dog-especial.webp", eband1:"img/bandeja-especial.webp", eband2:"img/bandeja-especial.webp", tband2:"img/bandeja-frango.webp", tband5:"img/bandeja-frango-catupiry.webp", frances0:"img/lanche-linguica.webp", frances1:"img/lanche-costela.webp"};
 
 /* ================================ DADOS ================================ */
 const ADICIONAIS = [
@@ -490,6 +490,10 @@ const hamb = extras => L(["hambúrguer artesanal",...extras]).replace(/^h/,"H");
 const trad = (n,pao,extra) => sal(n,false)+", "+L(["vinagrete","milho verde","ervilha",...(extra?[extra]:[]),BATATA,"batata palha"]);
 // Especial: base + cobertura
 const esp = (n,pao,extras) => sal(n,false)+", "+L(["milho verde",BATATA,"batata palha","bacon","queijo ralado","maionese especial",...extras]);
+// Especial na bandeja: 2 salsichas + creme da escolha
+const espb = (...cremes) => "2 salsichas Perdigão, "+L(["milho verde",BATATA,"batata palha","bastante bacon 🥓","queijo ralado","alho frito","Doritos",...cremes]);
+// Especial no pão: 1 salsicha + creme da escolha
+const espp = (...cremes) => "1 salsicha Perdigão, "+L(["milho verde",BATATA,"batata palha","bastante bacon 🥓","queijo ralado","alho frito","Doritos",...cremes]);
 // Prensado
 const pren = (extra) => sal(1,false)+", "+L([extra,"ketchup","maionese","mostarda","catupiry original",BATATA,"queijo ralado","batata palha"]);
 
@@ -519,14 +523,14 @@ const CATS = [
     ["Trad. Frango Catupiry (bandeja)",44,trad(2,false,"frango desfiado, catupiry original")]
   ]},
   {id:"esp", title:["Hot Dog","Especial no Pão"], sub:"Servido no pão, 1 salsicha", items:[
-    ["Dog. Cheddar Doritos",55,esp(1,true,["cheddar","Doritos"])],
-    ["Dog. Cream Cheese Doritos",55,esp(1,true,["cream cheese","alho frito","Doritos"])],
-    ["Dog. Catupiry Cheddar Doritos",55,esp(1,true,["catupiry original","cheddar","alho frito","Doritos"])]
+    ["Dog. Cheddar Doritos",55,espp("cheddar")],
+    ["Dog. Cream Cheese Doritos",55,espp("cream cheese")],
+    ["Dog. Catupiry Cheddar Doritos",55,espp("catupiry original","cheddar")]
   ]},
   {id:"eband", title:["Hot Dog","Especial na Bandeja"], sub:"Hot Dog na bandeja (sem pão, com o dobro do recheio)", items:[
-    ["Dog. Cheddar Doritos (bandeja)",65,esp(2,false,["cheddar","Doritos"])],
-    ["Dog. Cream Cheese Doritos (bandeja)",65,esp(2,false,["cream cheese","alho frito","Doritos"])],
-    ["Dog. Catupiry Cheddar Doritos (bandeja)",65,esp(2,false,["catupiry original","cheddar","alho frito","Doritos"])]
+    ["Dog. Cheddar Doritos (bandeja)",65,espb("cheddar")],
+    ["Dog. Cream Cheese Doritos (bandeja)",65,espb("cream cheese")],
+    ["Dog. Catupiry Cheddar Doritos (bandeja)",65,espb("catupiry original","cheddar")]
   ]},
   {id:"pren", title:["Dog","Prensado"], items:[
     ["Frango (prensado)",32,pren("frango")],
