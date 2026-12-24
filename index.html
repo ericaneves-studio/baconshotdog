@@ -264,6 +264,12 @@ main,.nav,.ticker{position:relative;z-index:1}
 .mascot .bub{left:38%;right:auto;top:-14%;border-radius:16px 16px 16px 4px;transform-origin:0 100%;animation-delay:2s}
 .rider{position:absolute;left:auto;right:3%;bottom:0;z-index:2;width:min(155px,41vw);pointer-events:none;transform:translateY(8%)}
 .rider .bub{left:auto;right:34%;top:-14%;border-radius:16px 16px 4px 16px;transform-origin:100% 100%;animation-delay:6.5s;z-index:3}
+.casal{position:absolute;right:2%;bottom:0;z-index:2;width:min(165px,43vw);pointer-events:none}
+.casal[hidden]{display:none}
+.casal .bub{position:absolute;white-space:nowrap;right:4%;top:-20%;z-index:3;padding:8px 14px;border-radius:16px 16px 4px 16px;background:#fff;color:#1a0900;font:700 13px var(--head);box-shadow:0 8px 22px rgba(0,0,0,.45);opacity:0;transform:scale(.8);transform-origin:100% 100%;animation:mbub 9s ease-in-out 6.5s infinite}
+.mc{animation:mbob2 3.6s ease-in-out infinite}
+.mc img{display:block;width:100%;height:auto;filter:drop-shadow(0 12px 18px rgba(0,0,0,.65))}
+@media(min-width:1100px){.casal{right:7%;width:330px}.casal .bub{top:-10%;font-size:15px}}
 .mb{position:relative;animation:mbob2 3.6s ease-in-out infinite}
 .mb img{display:block;width:100%;height:auto;filter:drop-shadow(0 12px 18px rgba(0,0,0,.65));animation:mvib .22s linear infinite alternate}
 .farol{position:absolute;left:79.5%;top:66.5%;width:21%;aspect-ratio:1;border-radius:50%;pointer-events:none;mix-blend-mode:screen;
@@ -326,8 +332,8 @@ main,.nav,.ticker{position:relative;z-index:1}
     <div class="hero-txt">
       <img class="logo" src="logo.webp" alt="Bacon's Hot Dog" width="400" height="397">
       <div class="eyebrow">Hambúrguer artesanal &amp; hot dogs</div>
-      <h1>Monte seu pedido<em><span class="wab"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 .9-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg></span>e mande no <b>WhatsApp</b></em></h1>
-      <p style="text-wrap:balance">Escolha seu lanche, capriche nos adicionais e faça seu pedido.</p>
+      <h1>Faça seu pedido<em><span class="wab"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 .9-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg></span>pelo <b>WhatsApp</b></em></h1>
+      <p style="text-wrap:balance">Escolha seu lanche e capriche nos adicionais.</p>
       <div class="pickup" id="pickupHero" hidden>🛍️ Somente retirada no balcão</div>
       <button class="cta" onclick="document.getElementById('cardapio').scrollIntoView()">Ver cardápio <span>🔥</span></button>
       <div class="status" id="statusHero"></div>
@@ -335,6 +341,7 @@ main,.nav,.ticker{position:relative;z-index:1}
     </div>
   </div>
   <div class="rider" aria-hidden="true"><span class="bub">Peça pelo delivery 🛵</span><div class="mb"><img src="img/motoboy-v1.webp" alt="" width="640" height="700"><i class="farol"></i></div></div>
+  <div class="casal" aria-hidden="true" hidden><span class="bub">Te esperamos no balcão! 🛍️</span><div class="mc"><img src="img/casal-v1.webp" alt="" width="700" height="701"></div></div>
   <div class="mascot" aria-hidden="true"><span class="bub">Bora pedir? 🔥</span><img src="img/mascote-v1.webp" alt="" width="640" height="739"></div>
 </header>
 
@@ -1042,7 +1049,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#natalOv").class
 document.querySelectorAll("footer .fire-bg").forEach(FireTex);
 function modoEntrega(){
   if(CONFIG.delivery)return;
-  $(".rider").hidden=true; $("#pickupHero").hidden=false;
+  $(".rider").hidden=true; $(".casal").hidden=false; $("#pickupHero").hidden=false;
   $("#addrEntrega").textContent="🛍️ No momento, somente retirada no balcão.";
   document.querySelectorAll(".ticker span").forEach(e=>{if(e.textContent==="Fazemos entrega")e.textContent="Somente retirada no balcão"});
 }
