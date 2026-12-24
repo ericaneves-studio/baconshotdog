@@ -73,7 +73,7 @@ img{display:block;max-width:100%}
   background:linear-gradient(180deg,#ffb52e,var(--orange2));color:#1a0900;box-shadow:0 10px 34px rgba(255,106,0,.55),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .15s,box-shadow .2s}
 .cta:hover{transform:translateY(-2px);box-shadow:0 14px 44px rgba(255,106,0,.75),inset 0 1px 0 rgba(255,255,255,.5)}
 .cta:active{transform:scale(.97)}
-.social{margin-top:10px;display:flex;gap:10px;justify-content:center;position:relative;z-index:2}
+.social{margin-top:10px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;position:relative;z-index:2}
 .status{margin-top:12px;display:none;align-items:center;gap:9px;padding:9px 18px;border-radius:999px;font-family:var(--head);font-weight:700;font-size:13.5px;letter-spacing:.04em;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(6px);position:relative;z-index:2}
 .status.on{display:inline-flex}
 .status i{width:9px;height:9px;border-radius:50%;background:#2ee66b;box-shadow:0 0 10px #2ee66b;animation:pulse 1.8s ease-in-out infinite}
@@ -323,6 +323,7 @@ main,.nav,.ticker{position:relative;z-index:1}
 .ticker span.nt{color:#fff;font-size:15px;text-shadow:0 0 14px rgba(255,90,70,.8)}
 .pickup{display:inline-block;margin:0 auto 14px;padding:9px 18px;border-radius:999px;border:1px solid #FFC72C;background:rgba(255,199,44,.12);color:#FFC72C;font:700 13px var(--head);letter-spacing:.06em;text-transform:uppercase}
 .pickup[hidden]{display:none}
+@media(max-width:480px){.hero .social{gap:8px}.hero .social a.ig{padding:9px 12px;font-size:13px;gap:6px}}
 </style>
 </head>
 <body>
@@ -589,13 +590,13 @@ function renderMenu(){
   $("#menu").innerHTML = CATS.map((c,n)=>{const im=CAT_IMG[c.id];return `
     <section class="cat" id="cat-${c.id}">
       <div class="banner">
-        ${im?`<img class="pic${im.flip?" flip":""}${im.contain?" contain":""}" src="${im.src}" alt="">`:c.emoji?`<div class="emo" aria-hidden="true">${c.emoji}</div>`:""}
+        ${im?`<img class="pic${im.flip?" flip":""}${im.contain?" contain":""}" src="${im.src}" alt="" loading="lazy" decoding="async">`:c.emoji?`<div class="emo" aria-hidden="true">${c.emoji}</div>`:""}
         <div class="txt"><div class="num">Nº ${String(n+1).padStart(2,"0")}</div>
           <h2>${c.title[0]}<b>${c.title[1]}</b></h2>${c.sub?`<div class="sub">${c.sub}</div>`:""}</div>
       </div>
       <div class="grid">${c.items.map(it=>`
         <button class="item" onclick="${it.drink?`quickAdd('${it.id}')`:`openItem('${it.id}')`}">
-          <div class="top">${ITEM_IMG[it.id]?`<img class="thumb" src="${ITEM_IMG[it.id]}" alt="">`:""}
+          <div class="top">${ITEM_IMG[it.id]?`<img class="thumb" src="${ITEM_IMG[it.id]}" alt="" loading="lazy" decoding="async">`:""}
             <div><div class="nm">${esc(it.name)}</div><div class="ds">${esc(it.desc)}</div></div></div>
           <div class="bot"><div class="price"><small>R$</small>${it.price.toFixed(2).replace(".",",")}</div><span class="pill">${it.drink?"Adicionar":"Pedir"} <i>+</i></span></div>
         </button>`).join("")}</div>
@@ -833,7 +834,7 @@ function sendWA(){
   showSent(wa);
 }
 function showSent(wa){
-  $("#cartBody").innerHTML=`<div class="empty"><b>💬</b><strong style="color:#fff;font-size:18px">Quase lá!</strong><br>Abrimos o WhatsApp com o seu pedido pronto.<br><span style="color:var(--gold)">É só tocar em <b style="display:inline;font-size:inherit">Enviar</b> lá.</span><br><span style="font-size:12.5px">Seu pedido só chega pra gente depois que você enviar a mensagem.</span>${ehEntrega()?`<br><span style="font-size:12.5px">Vamos conferir o endereço e a taxa de entrega.</span>`:`<br><span style="font-size:12.5px"><b style="display:inline;font-size:inherit">Retirada no balcão</b> (não fazemos entrega no momento):<br>Rua Aparecida Leopoldina Faustino, 23.</span>`}</div>`;
+  $("#cartBody").innerHTML=`<div class="empty"><b>💬</b><strong style="color:#fff;font-size:18px">Quase lá!</strong><br>Abrimos o WhatsApp com o seu pedido pronto.<br><span style="color:var(--gold)">É só tocar em <b style="display:inline;font-size:inherit">Enviar</b> lá.</span><br><span style="font-size:12.5px">Seu pedido só chega pra gente depois que você enviar a mensagem.</span>${ehEntrega()?`<br><span style="font-size:12.5px">Vamos conferir o endereço e a taxa de entrega.</span>`:`<br><span style="font-size:12.5px"><b style="display:inline;font-size:inherit">Retirada no balcão</b> (não fazemos entrega no momento):<br>Rua Aparecida Leopoldina Faustino, 23.<br><a href="${MAPA}" target="_blank" rel="noopener" style="color:var(--gold);font-weight:700">📍 Como chegar</a></span>`}</div>`;
   $("#cartFoot").innerHTML=`<a class="btn wa" href="${esc(wa)}" target="_blank" rel="noopener" style="text-decoration:none"><span>Abrir o WhatsApp de novo</span></a>
     <button class="btn" style="margin-top:10px;background:var(--panel2);box-shadow:none;color:#fff;border:1px solid var(--line)" onclick="cart=[];save();updateBar();closeCart()"><span>Já enviei, fazer novo pedido</span></button>`;
 }
@@ -1039,6 +1040,8 @@ function refreshStatus(){
 setInterval(refreshStatus,60000);
 
 /* ============================ INSTAGRAM ============================ */
+const MAPA="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("Rua Aparecida Leopoldina Faustino, 23, Campinas - SP, 13051-259");
+const mapaLink=()=>`<a class="ig" href="${MAPA}" target="_blank" rel="noopener">📍 Como chegar</a>`;
 function igLink(){const v=(CONFIG.instagram||"").trim();if(!v)return"";
   const url=/^https?:/i.test(v)?v:"https://instagram.com/"+v.replace(/^@/,"").replace(/^instagram\.com\//i,"");
   const handle=/^https?:/i.test(v)?"Instagram":"@"+v.replace(/^@/,"").replace(/^.*instagram\.com\//i,"").replace(/\/$/,"");
@@ -1060,7 +1063,7 @@ function modoEntrega(){
   $("#addrEntrega").textContent="🛍️ No momento, somente retirada no balcão.";
   document.querySelectorAll(".ticker span").forEach(e=>{if(e.textContent==="Fazemos entrega")e.textContent="Somente retirada no balcão"});
 }
-modoEntrega();$("#freteInfo")&&($("#freteInfo").textContent=freteTxt());if(CONFIG.orsKey)$("#orsCred").innerHTML=' <small style="opacity:.6">Distâncias: <a href="https://openrouteservice.org" target="_blank" rel="noopener" style="color:inherit">openrouteservice.org</a> · © OpenStreetMap</small>';refreshStatus();$("#socialHero").innerHTML=igLink();$("#socialFoot").innerHTML=igLink();
+modoEntrega();$("#freteInfo")&&($("#freteInfo").textContent=freteTxt());if(CONFIG.orsKey)$("#orsCred").innerHTML=' <small style="opacity:.6">Distâncias: <a href="https://openrouteservice.org" target="_blank" rel="noopener" style="color:inherit">openrouteservice.org</a> · © OpenStreetMap</small>';refreshStatus();$("#socialHero").innerHTML=mapaLink()+igLink();$("#socialFoot").innerHTML=mapaLink()+igLink();
 if(!reduce){
   Sparks($("#sparksFoot"),{rate:9,power:.34,drag:.09,rise:40,turb:.38,life0:5,life1:5,wind:-4,base:30,sporadic:true});
   Sparks($("#embers"),{rate:3.2,power:.3,drag:.06,rise:50,turb:.28,life0:12,life1:10,wind:5,base:4,sporadic:true});
