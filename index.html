@@ -831,7 +831,7 @@ function sendWA(){
   showSent(wa);
 }
 function showSent(wa){
-  $("#cartBody").innerHTML=`<div class="empty"><b>💬</b><strong style="color:#fff;font-size:18px">Quase lá!</strong><br>Abrimos o WhatsApp com o seu pedido pronto.<br><span style="color:var(--gold)">É só tocar em <b style="display:inline;font-size:inherit">Enviar</b> lá.</span><br><span style="font-size:12.5px">Seu pedido só chega pra gente depois que você enviar a mensagem.</span>${ehEntrega()?`<br><span style="font-size:12.5px">Vamos conferir o endereço e a taxa de entrega.</span>`:`<br><span style="font-size:12.5px">Retirada no balcão.</span>`}</div>`;
+  $("#cartBody").innerHTML=`<div class="empty"><b>💬</b><strong style="color:#fff;font-size:18px">Quase lá!</strong><br>Abrimos o WhatsApp com o seu pedido pronto.<br><span style="color:var(--gold)">É só tocar em <b style="display:inline;font-size:inherit">Enviar</b> lá.</span><br><span style="font-size:12.5px">Seu pedido só chega pra gente depois que você enviar a mensagem.</span>${ehEntrega()?`<br><span style="font-size:12.5px">Vamos conferir o endereço e a taxa de entrega.</span>`:`<br><span style="font-size:12.5px"><b style="display:inline;font-size:inherit">Retirada no balcão</b> (não fazemos entrega no momento):<br>Rua Aparecida Leopoldina Faustino, 23.</span>`}</div>`;
   $("#cartFoot").innerHTML=`<a class="btn wa" href="${esc(wa)}" target="_blank" rel="noopener" style="text-decoration:none"><span>Abrir o WhatsApp de novo</span></a>
     <button class="btn" style="margin-top:10px;background:var(--panel2);box-shadow:none;color:#fff;border:1px solid var(--line)" onclick="cart=[];save();updateBar();closeCart()"><span>Já enviei, fazer novo pedido</span></button>`;
 }
