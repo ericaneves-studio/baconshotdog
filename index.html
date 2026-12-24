@@ -578,7 +578,8 @@ function toast(msg){const t=$("#toast");t.textContent=msg;t.style.display="block
 
 /* ================================ ESTADO ================================ */
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let cart = store.get("bacons_cart",[]).filter(l=>ALL[l.id]);
+/* pedido salvo no aparelho: descarta item ou adicional que saiu do cardápio, para o carrinho nunca travar */
+let cart = store.get("bacons_cart",[]).filter(l=>l&&ALL[l.id]&&l.qty>0).map(l=>({...l,adds:Object.fromEntries(Object.entries(l.adds||{}).filter(([id])=>ADICIONAIS.some(a=>a.id===id)))}));
 let info = store.get("bacons_info",{tipo:"entrega",pag:"Pix"});
 const save=()=>{store.set("bacons_cart",cart);store.set("bacons_info",info)};
 
@@ -804,6 +805,7 @@ function renderFoot(){
 function setTipo(t){info.tipo=t;save();renderCart()}
 
 function sendWA(){
+  if(!cart.length){toast("Seu pedido está vazio");return}
   if(CONFIG.freteAuto&&ehEntrega()&&FR.st==="busca"){toast("Calculando a taxa de entrega, só um instante");return}
   if(!info.nome||!info.nome.trim()){toast("Informe seu nome 🙂");$("#fNome")&&$("#fNome").focus();return}
   if(ehEntrega()&&!enderecoFinal()){toast(FR.st==="cep"?"Informe o número do endereço":"Informe o CEP e o número do endereço");($("#fNum")||$("#fEnd"))&&($("#fNum")||$("#fEnd")).focus();return}
