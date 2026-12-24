@@ -809,16 +809,19 @@ function sendWA(){
   if(ehEntrega()&&!enderecoFinal()){toast(FR.st==="cep"?"Informe o número do endereço":"Informe o CEP e o número do endereço");($("#fNum")||$("#fEnd"))&&($("#fNum")||$("#fEnd")).focus();return}
   const ss=storeStatus();
   if(ss&&!ss.open&&(CONFIG.bloquearForaDoHorario||(CONFIG.bloquearDiaFechado&&ss.diaFechado))){toast("Hoje a loja está fechada"+(ss.next?". Abrimos "+ss.next:""));return}
-  let m=`🔥 *NOVO PEDIDO: ${CONFIG.nomeLoja}* 🔥\n`+(ss&&!ss.open?`⚠️ _Pedido feito fora do horário de funcionamento_\n`:"")+`\n*Cliente:* ${info.nome.trim()}\n*Tipo:* ${ehEntrega()?"Entrega 🛵":"Retirada no balcão 🛍️"}\n`;
+  /* mensagem curta e direta: só o que a loja precisa para preparar e cobrar */
+  let m=`*PEDIDO: ${ehEntrega()?"ENTREGA":"RETIRADA NO BALCÃO"}*\n`+(ss&&!ss.open?`(feito com a loja fechada)\n`:"")+`*Cliente:* ${info.nome.trim()}\n`;
   if(ehEntrega()) m+=`*Endereço:* ${enderecoFinal()}\n`;
-  m+=`\n*ITENS*\n`;
   cart.forEach(l=>{const it=ALL[l.id];
-    m+=`\n▪️ ${l.qty}x *${it.name}${it.cat==="trad"||it.cat==="esp"?" (no pão)":""}*: ${brl(lineTotal(l))}\n`;
-    Object.entries(l.adds).forEach(([id,q])=>{const a=ADICIONAIS.find(a=>a.id===id);m+=`    + ${q}x ${a.name} (${brl(a.price*q)}/un.)\n`});
-    if(l.note) m+=`    📝 ${l.note}\n`;
+    m+=`\n*${l.qty}x ${it.name}${it.cat==="trad"||it.cat==="esp"?" (no pão)":""}* - ${brl(lineTotal(l))}\n`;
+    Object.entries(l.adds).forEach(([id,q])=>{m+=`+ ${q}x ${ADICIONAIS.find(a=>a.id===id).name}${l.qty>1?" (em cada)":""}\n`});
+    if(l.note) m+=`Obs: ${l.note}\n`;
   });
-  m+=`\n*Total dos itens:* ${brl(cartTotal())}\n`;
-  if(ehEntrega()) m+=CONFIG.freteAuto&&FR.st==="est"?`*Taxa de entrega (estimada pela distância):* ${FR.tmin===FR.tmax?brl(FR.tmin):brl(FR.tmin)+" a "+brl(FR.tmax)}, cerca de ${kmTxt(FR.km)} da loja (confirmar)\n`:CONFIG.freteAuto&&FR.st==="ok"?`*Taxa de entrega:* ${brl(FR.taxa)} (${FR.bairro})\n*Total:* ${brl(cartTotal()+FR.taxa)}\n`:`*Taxa de entrega:* a confirmar pela loja\n`;
+  m+=`\n`;
+  if(!ehEntrega()) m+=`*Total: ${brl(cartTotal())}*\n`;
+  else if(CONFIG.freteAuto&&FR.st==="ok") m+=`Itens: ${brl(cartTotal())}\nEntrega: ${brl(FR.taxa)} (${FR.bairro})\n*Total: ${brl(cartTotal()+FR.taxa)}*\n`;
+  else if(CONFIG.freteAuto&&FR.st==="est") m+=`Itens: ${brl(cartTotal())}\nEntrega (estimada): ${FR.tmin===FR.tmax?brl(FR.tmin):brl(FR.tmin)+" a "+brl(FR.tmax)}, ${kmTxt(FR.km)} (confirmar)\n`;
+  else m+=`Itens: ${brl(cartTotal())}\nEntrega: a confirmar\n`;
   m+=`*Pagamento:* ${info.pag}`;
   if(info.pag==="Dinheiro"&&info.troco) m+=`, troco para R$ ${String(info.troco).replace(/^\s*R\$\s*/i,"").trim()}`;
   if(info.obs&&info.obs.trim()) m+=`\n*Obs.:* ${info.obs.trim()}`;
