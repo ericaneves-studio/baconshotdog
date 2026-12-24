@@ -813,7 +813,7 @@ function sendWA(){
   if(ehEntrega()) m+=`*Endereço:* ${enderecoFinal()}\n`;
   m+=`\n*ITENS*\n`;
   cart.forEach(l=>{const it=ALL[l.id];
-    m+=`\n▪️ ${l.qty}x *${it.name}*: ${brl(lineTotal(l))}\n`;
+    m+=`\n▪️ ${l.qty}x *${it.name}${it.cat==="trad"||it.cat==="esp"?" (no pão)":""}*: ${brl(lineTotal(l))}\n`;
     Object.entries(l.adds).forEach(([id,q])=>{const a=ADICIONAIS.find(a=>a.id===id);m+=`    + ${q}x ${a.name} (${brl(a.price*q)}/un.)\n`});
     if(l.note) m+=`    📝 ${l.note}\n`;
   });
