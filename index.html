@@ -313,6 +313,8 @@ main,.nav,.ticker{position:relative;z-index:1}
 #natalGo{animation:natalGlow 2.2s ease-in-out infinite}
 @keyframes natalGlow{0%,100%{box-shadow:0 8px 22px rgba(255,106,0,.35)}50%{box-shadow:0 8px 34px rgba(255,159,10,.75)}}
 .ticker span.nt{color:#fff;font-size:15px;text-shadow:0 0 14px rgba(255,90,70,.8)}
+.pickup{display:inline-block;margin:0 auto 14px;padding:9px 18px;border-radius:999px;border:1px solid #FFC72C;background:rgba(255,199,44,.12);color:#FFC72C;font:700 13px var(--head);letter-spacing:.06em;text-transform:uppercase}
+.pickup[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -326,6 +328,7 @@ main,.nav,.ticker{position:relative;z-index:1}
       <div class="eyebrow">Hambúrguer artesanal &amp; hot dogs</div>
       <h1>Monte seu pedido<em><span class="wab"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 .9-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg></span>e mande no <b>WhatsApp</b></em></h1>
       <p style="text-wrap:balance">Escolha seu lanche, capriche nos adicionais e faça seu pedido.</p>
+      <div class="pickup" id="pickupHero" hidden>🛍️ Somente retirada no balcão</div>
       <button class="cta" onclick="document.getElementById('cardapio').scrollIntoView()">Ver cardápio <span>🔥</span></button>
       <div class="status" id="statusHero"></div>
       <div class="social" id="socialHero"></div>
@@ -352,7 +355,7 @@ main,.nav,.ticker{position:relative;z-index:1}
   <p>Pedido enviado direto para o nosso WhatsApp 🔥</p>
   <div class="hours" id="hoursList"></div>
   <p class="addr" style="position:relative;z-index:2">📍 Rua Aparecida Leopoldina Faustino, 23 · CEP 13051-259 · Campinas, SP</p>
-  <p class="addr" style="position:relative;z-index:2;margin-top:8px">🛵 Entrega com taxa <span id="freteInfo"></span>, conforme o endereço. Confirmamos a sua região pelo WhatsApp.<span id="orsCred"></span></p>
+  <p class="addr" id="addrEntrega" style="position:relative;z-index:2;margin-top:8px">🛵 Entrega com taxa <span id="freteInfo"></span>, conforme o endereço. Confirmamos a sua região pelo WhatsApp.<span id="orsCred"></span></p>
   <a class="duv" href="https://wa.me/5519989369750?text=Ol%C3%A1%21%20Tenho%20uma%20d%C3%BAvida%20sobre%20o%20card%C3%A1pio." target="_blank" rel="noopener">💬 Dúvidas? Fale com a gente no WhatsApp</a>
   <div class="social" id="socialFoot" style="margin-top:18px"></div>
 </footer>
@@ -417,7 +420,8 @@ main,.nav,.ticker{position:relative;z-index:1}
    funciona (ex.: ["18:00","01:00"]). Deixe horario: null para esconder tudo isso.
    Exemplo: horario: {0:[["18:00","23:00"]],1:[],2:[["18:00","23:00"]],3:[["18:00","23:00"]],4:[["18:00","23:00"]],5:[["18:00","23:59"]],6:[["18:00","23:59"]]}
    bloquearForaDoHorario: true = impede enviar o pedido quando fechado; false = deixa enviar com aviso. */
-const CONFIG = { whatsapp: "5519989369750", nomeLoja: "Bacon's Hot Dog", instagram: "bacons_hotdog", horarioEspecial: {"2026-12-25":[["18:00","23:59"]],"2027-01-01":[["18:00","23:59"]]},   /* datas especiais AAAA-MM-DD: valem no lugar do horário da semana e somem sozinhas depois da data */
+const CONFIG = { delivery: false, /* DELIVERY: false = só retirada no balcão · true = volta a entrega (CEP, taxas e motoboy) */
+  whatsapp: "5519989369750", nomeLoja: "Bacon's Hot Dog", instagram: "bacons_hotdog", horarioEspecial: {"2026-12-25":[["18:00","23:59"]],"2027-01-01":[["18:00","23:59"]]},   /* datas especiais AAAA-MM-DD: valem no lugar do horário da semana e somem sozinhas depois da data */
   horario: {0:[["19:00","23:59"]],1:[["19:00","23:59"]],2:[],3:[],4:[["19:00","23:59"]],5:[["19:00","23:59"]],6:[["19:00","23:59"]]}, bloquearForaDoHorario: false, bloquearDiaFechado: true, freteAuto: true,   /* true = taxa pela região (CEP); false = sempre "confirmada pela loja" */
   /* Regras em ordem: a primeira que combinar vale. Fora delas, a loja confirma pelo WhatsApp.
      Formas: {cep:"13051143"} um CEP | {de:13051141,ate:13051172} faixa de CEPs | {bairro:"oziel"} trecho do nome do bairro */
@@ -453,6 +457,7 @@ const CONFIG = { whatsapp: "5519989369750", nomeLoja: "Bacon's Hot Dog", instagr
   faixasDist: [{ate:0.7,min:3,max:3},{ate:2,min:4,max:4},{ate:4,min:5,max:6},{ate:6,min:7,max:7}]   /* acima da última: a loja confirma */
   };                            /* linha reta x 1,3 = distância aproximada pelas ruas */
 const freteTxt=()=>"confirmada pela loja";
+const ehEntrega=()=>CONFIG.delivery&&info.tipo==="entrega";
 const normT=t=>(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const numEnd=()=>{const m=((typeof info!=="undefined"&&info.num)||"").match(/\d+/);return m?+m[0]:null};
 const cepPorNumero=cep=>CONFIG.regrasFrete.some(r=>r.cep===cep&&r.numeros);
@@ -746,13 +751,13 @@ function renderCart(){
       ${ex?`<div class="ex">+ ${ex}</div>`:""}${l.note?`<div class="ex">📝 ${esc(l.note)}</div>`:""}
       <div class="ctl"><div class="step"><button aria-label="Diminuir quantidade" onclick="cartQty(${i},-1)">−</button><span>${l.qty}</span><button class="p" aria-label="Aumentar quantidade" onclick="cartQty(${i},1)">+</button></div>
       <button class="rm" onclick="cartQty(${i},-99)">remover</button></div></div>`}).join("");
-  const ent=info.tipo==="entrega";
+  const ent=ehEntrega();
   const drinks=Object.values(ALL).filter(i=>i.drink),hasDrink=cart.some(l=>ALL[l.id].drink);
   const upsell=hasDrink?"":`<div class="upsell"><div class="lbl">Quer uma bebida?</div><div class="ups">${drinks.map(d=>`<button onclick="quickAdd('${d.id}')"><span>${esc(d.name)}</span><b>+ ${brl(d.price)}</b></button>`).join("")}</div></div>`;
   $("#cartBody").innerHTML=lines+upsell+`
     <div class="lbl" style="margin-top:20px">Seus dados</div>
     <div class="field"><input type="text" id="fNome" placeholder="Seu nome" value="${esc(info.nome||"")}" autocomplete="name"></div>
-    <div class="field seg"><button class="${ent?"on":""}" onclick="setTipo('entrega')">🛵 Entrega</button><button class="${ent?"":"on"}" onclick="setTipo('retirada')">🏃 Retirada</button></div>
+    ${CONFIG.delivery?`<div class="field seg"><button class="${ent?"on":""}" onclick="setTipo('entrega')">🛵 Entrega</button><button class="${ent?"":"on"}" onclick="setTipo('retirada')">🏃 Retirada</button></div>`:`<div class="fnote"><span aria-hidden="true">🛍️</span><div><b>Somente retirada no balcão.</b> No momento não estamos fazendo entregas. Retire na Rua Aparecida Leopoldina Faustino, 23.</div></div>`}
     ${ent?(CONFIG.freteAuto?`<div class="field two"><input type="text" id="fCep" inputmode="numeric" maxlength="9" placeholder="CEP" value="${esc(info.cep||"")}" autocomplete="postal-code"><input type="text" id="fNum" placeholder="Número" value="${esc(info.num||"")}" autocomplete="off"></div><div id="fAddr">${addrArea()}</div><div class="field"><input type="text" id="fComp" placeholder="Complemento ou ponto de referência (opcional)" value="${esc(info.comp||"")}"></div>`:`<div class="field"><input type="text" id="fEnd" placeholder="Endereço completo: rua, número, bairro e referência" value="${esc(info.end||"")}" autocomplete="street-address"></div>`)+`<div id="freteBox">${freteBox()}</div>`:""}
     <div class="field"><select id="fPag" onchange="info.pag=this.value;save();renderCart()">
       ${["Pix","Cartão de crédito","Cartão de débito","Dinheiro"].map(p=>`<option ${info.pag===p?"selected":""}>${p}</option>`).join("")}</select></div>
@@ -780,23 +785,23 @@ function freteFoot(){
     <div style="font-size:12px;color:var(--muted);margin:-6px 0 12px">${man?'A taxa de entrega é somada depois que a loja confirmar o seu endereço.':'O valor exato da entrega é confirmado pelo seu endereço.'}</div>`;
 }
 function renderFoot(){
-  const ent=info.tipo==="entrega";
+  const ent=ehEntrega();
   const ss=storeStatus(),closed=ss&&!ss.open,block=closed&&(CONFIG.bloquearForaDoHorario||(CONFIG.bloquearDiaFechado&&ss.diaFechado));
   $("#cartFoot").innerHTML=(closed?`<div class="closed-note">${block?"Hoje a loja não abre e não estamos aceitando pedidos.":"Estamos fechados no momento. Você pode enviar o pedido e a gente responde assim que abrir."}${ss.next?` Abrimos ${ss.next}.`:""}</div>`:"")+(ent?freteFoot()
    :`<div class="totals"><span>Total</span><span>${brl(cartTotal())}</span></div>
-    <div style="font-size:12px;color:var(--muted);margin:-8px 0 12px">Retirada no local, sem taxa.</div>`)+`
+    <div style="font-size:12px;color:var(--muted);margin:-8px 0 12px">${CONFIG.delivery?"Retirada no local, sem taxa.":"Retirada no balcão: Rua Aparecida Leopoldina Faustino, 23."}</div>`)+`
     <button class="btn wa" onclick="sendWA()"${block?" disabled":""}><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 .9-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>Enviar pedido no WhatsApp</button>`;
 }
 function setTipo(t){info.tipo=t;save();renderCart()}
 
 function sendWA(){
-  if(CONFIG.freteAuto&&info.tipo==="entrega"&&FR.st==="busca"){toast("Calculando a taxa de entrega, só um instante");return}
+  if(CONFIG.freteAuto&&ehEntrega()&&FR.st==="busca"){toast("Calculando a taxa de entrega, só um instante");return}
   if(!info.nome||!info.nome.trim()){toast("Informe seu nome 🙂");$("#fNome")&&$("#fNome").focus();return}
-  if(info.tipo==="entrega"&&!enderecoFinal()){toast(FR.st==="cep"?"Informe o número do endereço":"Informe o CEP e o número do endereço");($("#fNum")||$("#fEnd"))&&($("#fNum")||$("#fEnd")).focus();return}
+  if(ehEntrega()&&!enderecoFinal()){toast(FR.st==="cep"?"Informe o número do endereço":"Informe o CEP e o número do endereço");($("#fNum")||$("#fEnd"))&&($("#fNum")||$("#fEnd")).focus();return}
   const ss=storeStatus();
   if(ss&&!ss.open&&(CONFIG.bloquearForaDoHorario||(CONFIG.bloquearDiaFechado&&ss.diaFechado))){toast("Hoje a loja está fechada"+(ss.next?". Abrimos "+ss.next:""));return}
-  let m=`🔥 *NOVO PEDIDO: ${CONFIG.nomeLoja}* 🔥\n`+(ss&&!ss.open?`⚠️ _Pedido feito fora do horário de funcionamento_\n`:"")+`\n*Cliente:* ${info.nome.trim()}\n*Tipo:* ${info.tipo==="entrega"?"Entrega 🛵":"Retirada 🏃"}\n`;
-  if(info.tipo==="entrega") m+=`*Endereço:* ${enderecoFinal()}\n`;
+  let m=`🔥 *NOVO PEDIDO: ${CONFIG.nomeLoja}* 🔥\n`+(ss&&!ss.open?`⚠️ _Pedido feito fora do horário de funcionamento_\n`:"")+`\n*Cliente:* ${info.nome.trim()}\n*Tipo:* ${ehEntrega()?"Entrega 🛵":"Retirada no balcão 🛍️"}\n`;
+  if(ehEntrega()) m+=`*Endereço:* ${enderecoFinal()}\n`;
   m+=`\n*ITENS*\n`;
   cart.forEach(l=>{const it=ALL[l.id];
     m+=`\n▪️ ${l.qty}x *${it.name}*: ${brl(lineTotal(l))}\n`;
@@ -804,7 +809,7 @@ function sendWA(){
     if(l.note) m+=`    📝 ${l.note}\n`;
   });
   m+=`\n*Total dos itens:* ${brl(cartTotal())}\n`;
-  if(info.tipo==="entrega") m+=CONFIG.freteAuto&&FR.st==="est"?`*Taxa de entrega (estimada pela distância):* ${FR.tmin===FR.tmax?brl(FR.tmin):brl(FR.tmin)+" a "+brl(FR.tmax)}, cerca de ${kmTxt(FR.km)} da loja (confirmar)\n`:CONFIG.freteAuto&&FR.st==="ok"?`*Taxa de entrega:* ${brl(FR.taxa)} (${FR.bairro})\n*Total:* ${brl(cartTotal()+FR.taxa)}\n`:`*Taxa de entrega:* a confirmar pela loja\n`;
+  if(ehEntrega()) m+=CONFIG.freteAuto&&FR.st==="est"?`*Taxa de entrega (estimada pela distância):* ${FR.tmin===FR.tmax?brl(FR.tmin):brl(FR.tmin)+" a "+brl(FR.tmax)}, cerca de ${kmTxt(FR.km)} da loja (confirmar)\n`:CONFIG.freteAuto&&FR.st==="ok"?`*Taxa de entrega:* ${brl(FR.taxa)} (${FR.bairro})\n*Total:* ${brl(cartTotal()+FR.taxa)}\n`:`*Taxa de entrega:* a confirmar pela loja\n`;
   m+=`*Pagamento:* ${info.pag}`;
   if(info.pag==="Dinheiro"&&info.troco) m+=`, troco para R$ ${String(info.troco).replace(/^\s*R\$\s*/i,"").trim()}`;
   if(info.obs&&info.obs.trim()) m+=`\n*Obs.:* ${info.obs.trim()}`;
@@ -814,7 +819,7 @@ function sendWA(){
   showSent(wa);
 }
 function showSent(wa){
-  $("#cartBody").innerHTML=`<div class="empty"><b>💬</b><strong style="color:#fff;font-size:18px">Quase lá!</strong><br>Abrimos o WhatsApp com o seu pedido pronto.<br><span style="color:var(--gold)">É só tocar em <b style="display:inline;font-size:inherit">Enviar</b> lá.</span><br><span style="font-size:12.5px">Seu pedido só chega pra gente depois que você enviar a mensagem.</span>${info.tipo==="entrega"?`<br><span style="font-size:12.5px">Vamos conferir o endereço e a taxa de entrega.</span>`:""}</div>`;
+  $("#cartBody").innerHTML=`<div class="empty"><b>💬</b><strong style="color:#fff;font-size:18px">Quase lá!</strong><br>Abrimos o WhatsApp com o seu pedido pronto.<br><span style="color:var(--gold)">É só tocar em <b style="display:inline;font-size:inherit">Enviar</b> lá.</span><br><span style="font-size:12.5px">Seu pedido só chega pra gente depois que você enviar a mensagem.</span>${ehEntrega()?`<br><span style="font-size:12.5px">Vamos conferir o endereço e a taxa de entrega.</span>`:`<br><span style="font-size:12.5px">Retirada no balcão.</span>`}</div>`;
   $("#cartFoot").innerHTML=`<a class="btn wa" href="${esc(wa)}" target="_blank" rel="noopener" style="text-decoration:none"><span>Abrir o WhatsApp de novo</span></a>
     <button class="btn" style="margin-top:10px;background:var(--panel2);box-shadow:none;color:#fff;border:1px solid var(--line)" onclick="cart=[];save();updateBar();closeCart()"><span>Já enviei, fazer novo pedido</span></button>`;
 }
@@ -985,10 +990,10 @@ function natalTickerItens(){
   const ds=natalDatas(),gr=natalGrupos();if(!ds.length)return[];
   const lista=ds.length>1?ds.slice(0,-1).map(diaTxt).join(", ")+" e "+diaTxt(ds[ds.length-1]):diaTxt(ds[0]);
   const hor=gr.length===1?gr[0].t.replace(/^das/,"Das"):gr.map(g=>g.txt+": "+g.t).join(" · ");
-  return["🎄 Horário especial de Natal e Ano Novo 🎅",`❄️ Vamos abrir ${ds.length>1?"nos feriados do":"no feriado do"} ${lista} ❄️`,`🎅 ${hor} 🎄`]}
+  return["🎄 Horário especial de Natal e Ano Novo 🎅",`❄️ Vamos abrir ${ds.length>1?"nos feriados do":"no feriado do"} ${lista} ❄️`,`🎅 ${hor} 🎄`,...(CONFIG.delivery?[]:["🛍️ Somente retirada no balcão 🛍️"])]}
 function tickerBuild(){
   const nat=natalTickerItens(),key=nat.join("|");if(key===tickNat)return;tickNat=key;
-  const base=["Hambúrguer artesanal","Hot dog tradicional","Dog prensado","Hot dog especial","Pedido direto no WhatsApp","Fazemos entrega"];
+  const base=["Hambúrguer artesanal","Hot dog tradicional","Dog prensado","Hot dog especial","Pedido direto no WhatsApp",CONFIG.delivery?"Fazemos entrega":"Somente retirada no balcão"];
   /* com o horário especial valendo, o letreiro mostra SÓ o aviso de Natal (repetido para preencher a largura) */
   const it=nat.length?[...nat,...nat].map(t=>`<span class="nt">${t}</span>`):base.map(t=>`<span>${t}</span>`);
   const box=document.querySelector(".ticker>div");if(!box)return;
@@ -997,7 +1002,7 @@ function tickerBuild(){
 }
 function natalAbrir(){
   const gr=natalGrupos(),ov=$("#natalOv");if(!gr.length||!ov)return;natalFx();
-  $("#natalDatas").innerHTML=gr.map(g=>`<div class="nd"><b>${g.txt}</b><span>${g.t}</span></div>`).join("");
+  $("#natalDatas").innerHTML=gr.map(g=>`<div class="nd"><b>${g.txt}</b><span>${g.t}</span></div>`).join("")+(CONFIG.delivery?"":`<div class="nd"><b>🛍️ Somente retirada no balcão</b></div>`);
   ov.classList.add("open");document.body.classList.add("natal-lock");setTimeout(()=>{const b=$("#natalGo");b&&b.focus({preventScroll:true})},60)}
 function natalFechar(){const ov=$("#natalOv");if(!ov)return;ov.classList.remove("open");document.body.classList.remove("natal-lock");try{sessionStorage.setItem("bacons_natal","1")}catch(e){}}
 function refreshStatus(){
@@ -1035,7 +1040,13 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#natalOv").class
 (()=>{let visto=false;try{visto=!!sessionStorage.getItem("bacons_natal")}catch(e){}
   if(!visto&&natalDatas().length)setTimeout(natalAbrir,900)})();
 document.querySelectorAll("footer .fire-bg").forEach(FireTex);
-$("#freteInfo").textContent=freteTxt();if(CONFIG.orsKey)$("#orsCred").innerHTML=' <small style="opacity:.6">Distâncias: <a href="https://openrouteservice.org" target="_blank" rel="noopener" style="color:inherit">openrouteservice.org</a> · © OpenStreetMap</small>';refreshStatus();$("#socialHero").innerHTML=igLink();$("#socialFoot").innerHTML=igLink();
+function modoEntrega(){
+  if(CONFIG.delivery)return;
+  $(".rider").hidden=true; $("#pickupHero").hidden=false;
+  $("#addrEntrega").textContent="🛍️ No momento, somente retirada no balcão.";
+  document.querySelectorAll(".ticker span").forEach(e=>{if(e.textContent==="Fazemos entrega")e.textContent="Somente retirada no balcão"});
+}
+modoEntrega();$("#freteInfo")&&($("#freteInfo").textContent=freteTxt());if(CONFIG.orsKey)$("#orsCred").innerHTML=' <small style="opacity:.6">Distâncias: <a href="https://openrouteservice.org" target="_blank" rel="noopener" style="color:inherit">openrouteservice.org</a> · © OpenStreetMap</small>';refreshStatus();$("#socialHero").innerHTML=igLink();$("#socialFoot").innerHTML=igLink();
 if(!reduce){
   Sparks($("#sparksFoot"),{rate:9,power:.34,drag:.09,rise:40,turb:.38,life0:5,life1:5,wind:-4,base:30,sporadic:true});
   Sparks($("#embers"),{rate:3.2,power:.3,drag:.06,rise:50,turb:.28,life0:12,life1:10,wind:5,base:4,sporadic:true});
