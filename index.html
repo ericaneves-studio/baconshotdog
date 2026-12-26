@@ -306,12 +306,12 @@ main,.nav,.ticker{position:relative;z-index:1}
 
 /* ===== Natal: animações ===== */
 .natal-snow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
-.natal-snow i{position:absolute;top:-30px;font-style:normal;line-height:1;color:#fff;text-shadow:0 0 8px rgba(255,255,255,.7);animation:snowF linear infinite}
+.natal-snow i{position:absolute;top:-30px;font-style:normal;line-height:1;text-shadow:0 0 8px currentColor;animation:snowF linear infinite}
 @keyframes snowF{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--dx),115vh,0) rotate(200deg)}}
 .natal-box img,.natal-txt,.natal-lights{position:relative;z-index:1}
 .natal-lights{display:flex;justify-content:space-between;width:calc(100% - 110px);margin:0 auto;padding-top:11px}
 .natal-lights i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px 2px var(--c);animation:bulb 1.5s ease-in-out infinite alternate}
-.natal-lights i:nth-child(4n+1){--c:#ff3b30}.natal-lights i:nth-child(4n+2){--c:#ffd27a}.natal-lights i:nth-child(4n+3){--c:#2ecc71}.natal-lights i:nth-child(4n){--c:#fff}
+.natal-lights i:nth-child(4n+1){--c:#ff3b30}.natal-lights i:nth-child(4n+2){--c:#ffd27a}.natal-lights i:nth-child(4n+3){--c:#ff9f0a}.natal-lights i:nth-child(4n){--c:#fff}
 .natal-lights i:nth-child(even){animation-delay:.75s}.natal-lights i:nth-child(3n){animation-duration:1.1s}
 @keyframes bulb{from{opacity:.35;transform:scale(.8)}to{opacity:1;transform:scale(1.1)}}
 .natal-box img{transform-origin:50% 100%;animation:natalBob 3.2s ease-in-out infinite}
@@ -408,9 +408,9 @@ main,.nav,.ticker{position:relative;z-index:1}
   <div class="natal-box">
     <div class="natal-lights" id="natalLights"></div>
     <button type="button" class="natal-x" aria-label="Fechar" onclick="natalFechar()">&times;</button>
-    <img src="img/mascote-natal-v2.webp" alt="" width="665" height="760">
+    <img src="img/mascote-v2.webp" alt="">
     <div class="natal-txt">
-      <h3 id="natalT">Horário especial de Natal e Ano Novo</h3>
+      <h3 id="natalT">Horário especial de Ano Novo</h3>
       <div id="natalDatas"></div>
       <button type="button" class="cta" id="natalGo" onclick="natalFechar()">Ver cardápio</button>
     </div>
@@ -431,7 +431,7 @@ main,.nav,.ticker{position:relative;z-index:1}
    Exemplo: horario: {0:[["18:00","23:00"]],1:[],2:[["18:00","23:00"]],3:[["18:00","23:00"]],4:[["18:00","23:00"]],5:[["18:00","23:59"]],6:[["18:00","23:59"]]}
    bloquearForaDoHorario: true = impede enviar o pedido quando fechado; false = deixa enviar com aviso. */
 const CONFIG = { delivery: false, /* DELIVERY: false = só retirada no balcão · true = volta a entrega (CEP, taxas e motoboy) */
-  whatsapp: "5519989369750", nomeLoja: "Bacon's Hot Dog", instagram: "bacons_hotdog", horarioEspecial: {"2026-12-25":[["18:00","23:59"]],"2027-01-01":[["18:00","23:59"]]},   /* datas especiais AAAA-MM-DD: valem no lugar do horário da semana e somem sozinhas depois da data */
+  whatsapp: "5519989369750", nomeLoja: "Bacon's Hot Dog", instagram: "bacons_hotdog", horarioEspecial: {"2027-01-01":[["18:00","23:59"]]},   /* datas especiais AAAA-MM-DD: valem no lugar do horário da semana e somem sozinhas depois da data */
   horario: {0:[["19:00","23:59"]],1:[["19:00","23:59"]],2:[],3:[],4:[["19:00","23:59"]],5:[["19:00","23:59"]],6:[["19:00","23:59"]]}, bloquearForaDoHorario: false, bloquearDiaFechado: true, freteAuto: true,   /* true = taxa pela região (CEP); false = sempre "confirmada pela loja" */
   /* Regras em ordem: a primeira que combinar vale. Fora delas, a loja confirma pelo WhatsApp.
      Formas: {cep:"13051143"} um CEP | {de:13051141,ate:13051172} faixa de CEPs | {bairro:"oziel"} trecho do nome do bairro */
@@ -994,8 +994,8 @@ function natalUI(){
 function natalFx(){
   const sn=$("#natalSnow"),lg=$("#natalLights");
   if(lg&&!lg.children.length)lg.innerHTML="<i></i>".repeat(9);
-  if(sn&&!sn.children.length){let h="";for(let i=0;i<38;i++){const z=9+Math.random()*15,dx=(Math.random()*90-45).toFixed(0),g=i%5===0?"•":"\u2744\uFE0E";
-    h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;font-size:${z.toFixed(0)}px;opacity:${(.5+Math.random()*.5).toFixed(2)};--dx:${dx}px;animation-duration:${(6+Math.random()*7).toFixed(1)}s;animation-delay:-${(Math.random()*12).toFixed(1)}s">${g}</i>`}
+  if(sn&&!sn.children.length){let h="";for(let i=0;i<38;i++){const z=9+Math.random()*15,dx=(Math.random()*90-45).toFixed(0),g=i%3===0?"•":"\u2726",cor=["#ffd27a","#ff9f0a","#fff","#ff3b30"][i%4];
+    h+=`<i style="color:${cor};left:${(Math.random()*100).toFixed(1)}%;font-size:${z.toFixed(0)}px;opacity:${(.5+Math.random()*.5).toFixed(2)};--dx:${dx}px;animation-duration:${(6+Math.random()*7).toFixed(1)}s;animation-delay:-${(Math.random()*12).toFixed(1)}s">${g}</i>`}
     sn.innerHTML=h}
 }
 let tickNat=null;
@@ -1005,7 +1005,7 @@ function natalTickerItens(){
   const ds=natalDatas(),gr=natalGrupos();if(!ds.length)return[];
   const lista=ds.length>1?ds.slice(0,-1).map(diaTxt).join(", ")+" e "+diaTxt(ds[ds.length-1]):diaTxt(ds[0]);
   const hor=gr.length===1?gr[0].t.replace(/^das/,"Das"):gr.map(g=>g.txt+": "+g.t).join(" · ");
-  return["🎄 Horário especial de Natal e Ano Novo 🎅",`❄️ Vamos abrir ${ds.length>1?"nos feriados do":"no feriado do"} ${lista} ❄️`,`🎅 ${hor} 🎄`,...(CONFIG.delivery?[]:["🛍️ Somente retirada no balcão 🛍️"])]}
+  return["🥂 Horário especial de Ano Novo 🎆",`✨ Vamos abrir ${ds.length>1?"nos feriados do":"no feriado do"} ${lista} ✨`,`🎆 ${hor} 🥂`,...(CONFIG.delivery?[]:["🛍️ Somente retirada no balcão 🛍️"])]}
 function tickerBuild(){
   const nat=natalTickerItens(),key=nat.join("|");if(key===tickNat)return;tickNat=key;
   const base=["Hambúrguer artesanal","Hot dog tradicional","Dog prensado","Hot dog especial","Pedido direto no WhatsApp",CONFIG.delivery?"Fazemos entrega":"Somente retirada no balcão"];
